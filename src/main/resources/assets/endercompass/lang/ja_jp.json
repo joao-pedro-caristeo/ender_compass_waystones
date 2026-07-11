@@ -1,0 +1,45 @@
+{
+  "message.endercompass.ready": "エンダーコンパスの記憶を初期化しました。",
+  "message.endercompass.no_destinations": "このコンパスには記憶された目的地がありません。",
+  "tooltip.endercompass.empty": "名前付きの旗で示されたロードストーンを記憶できます。",
+  "tooltip.endercompass.destinations": "目的地：%s/%s",
+  "tooltip.endercompass.fuel": "エンダーパール：%s/16 · コーラスフルーツ：%s/64",
+  "tooltip.endercompass.open": "右クリックで開く。",
+  "message.endercompass.anchor_uncharged": "リスポーンアンカーは充填され、ネザーになければなりません。",
+  "message.endercompass.banner_required": "このアンカーには近くに名前付きの旗が必要です。",
+  "message.endercompass.full": "このコンパスはこれ以上目的地を記憶できません。",
+  "message.endercompass.registered": "アンカーを登録しました：%s",
+  "message.endercompass.updated": "アンカーの記憶を更新しました：%s"
+  ,"gui.endercompass.title": "エンダーコンパス"
+  ,"gui.endercompass.select": "設定"
+  ,"anchor.endercompass.lodestone": "ロードストーン"
+  ,"anchor.endercompass.respawn_anchor": "リスポーンアンカー"
+  ,"gui.endercompass.teleport": "移動"
+  ,"message.endercompass.no_active": "まず目的地を選択してください。"
+  ,"message.endercompass.fuel_missing": "燃料が不足しています。"
+  ,"message.endercompass.durability_missing": "コンパスの損傷が激しすぎます。"
+  ,"message.endercompass.cooldown": "コンパスはクールダウン中です。"
+  ,"message.endercompass.channeling": "テレポートを詠唱中..."
+  ,"message.endercompass.cancelled": "テレポートの詠唱がキャンセルされました。"
+  ,"message.endercompass.signal_lost": "信号が失われました。"
+  ,"message.endercompass.unsafe": "アンカー付近に安全な到着地点が見つかりませんでした。"
+  ,"message.endercompass.recovery_upgrade_required": "まず鍛冶台でこのリカバリーコンパスをアップグレードしてください。今は通常のコンパスを使用してください。"
+  ,"status.endercompass.uncharged": "未充填"
+  ,"status.endercompass.trips": "移動回数：%s"
+  ,"status.endercompass.signal_lost": "信号喪失"
+  ,"gui.endercompass.fuel": "燃料"
+  ,"gui.endercompass.echo": "死亡"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "死亡記録なし"
+  ,"gui.endercompass.track_death": "追跡"
+  ,"message.endercompass.tracking_death": "コンパスは現在、あなたの最後の死亡地点を追跡しています。"
+  ,"message.endercompass.xp_required": "このアンカーを記憶するには経験値レベルが%s必要です。"
+  ,"gui.endercompass.go": "移動"
+  ,"gui.endercompass.teleport_short": "テレポート"
+  ,"gui.endercompass.death_entry": "☠ 最後の死亡 · %s %s %s %s"
+  ,"message.endercompass.death_reached": "最後の死亡のエコーが消去されました。"
+  ,"message.endercompass.death_cleared": "最後の死亡地点が削除されました。"
+  ,"gui.endercompass.delete": "削除"
+  ,"gui.endercompass.close": "閉じる"
+  ,"gui.endercompass.last_death": "最後の死亡"
+}

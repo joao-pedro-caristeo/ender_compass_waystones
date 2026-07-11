@@ -1,0 +1,48 @@
+{
+  "message.endercompass.ready": "Ender Compass memory initialized.",
+  "message.endercompass.no_destinations": "This Compass has no memorized destinations.",
+  "tooltip.endercompass.empty": "Can memorize Lodestones marked by named Banners.",
+  "tooltip.endercompass.destinations": "Destinations: %s/%s",
+  "tooltip.endercompass.fuel": "Ender Pearls: %s/16 · Chorus Fruits: %s/64",
+  "tooltip.endercompass.open": "Right-click to open.",
+  "message.endercompass.anchor_uncharged": "Respawn Anchor must be charged and in the Nether.",
+  "message.endercompass.banner_required": "This anchor needs a named Banner nearby.",
+  "message.endercompass.full": "This Compass cannot memorize more destinations.",
+  "message.endercompass.registered": "Anchor registered: %s",
+  "message.endercompass.updated": "Anchor memory updated: %s"
+  ,"gui.endercompass.title": "Ender Compass"
+  ,"gui.endercompass.select": "Set"
+  ,"anchor.endercompass.lodestone": "Lodestone"
+  ,"anchor.endercompass.respawn_anchor": "Respawn Anchor"
+  ,"gui.endercompass.teleport": "Go"
+  ,"message.endercompass.no_active": "Select a destination first."
+  ,"message.endercompass.fuel_missing": "Insufficient fuel."
+  ,"message.endercompass.durability_missing": "The Compass is too damaged."
+  ,"message.endercompass.cooldown": "The Compass is cooling down."
+  ,"message.endercompass.channeling": "Channeling teleport..."
+  ,"message.endercompass.cancelled": "Teleport channeling cancelled."
+  ,"message.endercompass.signal_lost": "Signal lost."
+  ,"message.endercompass.unsafe": "No safe arrival point was found near the anchor."
+  ,"message.endercompass.recovery_upgrade_required": "Upgrade this Recovery Compass in a Smithing Table first. Use a normal Compass for now."
+  ,"status.endercompass.uncharged": "No charge"
+  ,"status.endercompass.trips": "Trips: %s"
+  ,"status.endercompass.signal_lost": "Signal lost"
+  ,"gui.endercompass.fuel": "Fuel"
+  ,"gui.endercompass.echo": "Death"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "No death"
+  ,"gui.endercompass.track_death": "Track"
+  ,"message.endercompass.tracking_death": "Compass is now tracking your last death."
+  ,"message.endercompass.xp_required": "You need %s experience level(s) to memorize this anchor."
+  ,"gui.endercompass.go": "Go"
+  ,"gui.endercompass.teleport_short": "Teleport"
+  ,"gui.endercompass.death_entry": "☠ Last death · %s %s %s %s"
+  ,"message.endercompass.death_reached": "Last-death echo cleared."
+  ,"message.endercompass.death_cleared": "Last-death location removed."
+  ,"gui.endercompass.delete": "Delete"
+  ,"gui.endercompass.close": "Close"
+  ,"gui.endercompass.last_death": "Last Death"
+  ,"dimension.endercompass.overworld": "Overworld"
+  ,"dimension.endercompass.nether": "Nether"
+  ,"dimension.endercompass.the_end": "The End"
+}

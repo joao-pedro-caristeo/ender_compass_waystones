@@ -1,0 +1,45 @@
+{
+  "message.endercompass.ready": "末影指南针记忆已初始化。",
+  "message.endercompass.no_destinations": "此指南针没有已记忆的目的地。",
+  "tooltip.endercompass.empty": "可以记忆由命名旗帜标记的磁石。",
+  "tooltip.endercompass.destinations": "目的地：%s/%s",
+  "tooltip.endercompass.fuel": "末影珍珠：%s/16 · 紫颂果：%s/64",
+  "tooltip.endercompass.open": "右键点击打开。",
+  "message.endercompass.anchor_uncharged": "重生锚必须已充能且位于下界。",
+  "message.endercompass.banner_required": "此锚点附近需要一个命名旗帜。",
+  "message.endercompass.full": "此指南针无法记忆更多目的地。",
+  "message.endercompass.registered": "锚点已注册：%s",
+  "message.endercompass.updated": "锚点记忆已更新：%s"
+  ,"gui.endercompass.title": "末影指南针"
+  ,"gui.endercompass.select": "设置"
+  ,"anchor.endercompass.lodestone": "磁石"
+  ,"anchor.endercompass.respawn_anchor": "重生锚"
+  ,"gui.endercompass.teleport": "前往"
+  ,"message.endercompass.no_active": "请先选择一个目的地。"
+  ,"message.endercompass.fuel_missing": "燃料不足。"
+  ,"message.endercompass.durability_missing": "指南针损坏过于严重。"
+  ,"message.endercompass.cooldown": "指南针正在冷却。"
+  ,"message.endercompass.channeling": "正在引导传送……"
+  ,"message.endercompass.cancelled": "传送引导已取消。"
+  ,"message.endercompass.signal_lost": "信号丢失。"
+  ,"message.endercompass.unsafe": "未能在锚点附近找到安全的到达位置。"
+  ,"message.endercompass.recovery_upgrade_required": "请先在锻造台升级此追溯指南针。暂时请使用普通指南针。"
+  ,"status.endercompass.uncharged": "未充能"
+  ,"status.endercompass.trips": "旅程：%s"
+  ,"status.endercompass.signal_lost": "信号丢失"
+  ,"gui.endercompass.fuel": "燃料"
+  ,"gui.endercompass.echo": "死亡"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "无死亡记录"
+  ,"gui.endercompass.track_death": "追踪"
+  ,"message.endercompass.tracking_death": "指南针现在正在追踪你上次死亡的位置。"
+  ,"message.endercompass.xp_required": "你需要 %s 级经验才能记忆此锚点。"
+  ,"gui.endercompass.go": "前往"
+  ,"gui.endercompass.teleport_short": "传送"
+  ,"gui.endercompass.death_entry": "☠ 上次死亡 · %s %s %s %s"
+  ,"message.endercompass.death_reached": "上次死亡回响已清除。"
+  ,"message.endercompass.death_cleared": "上次死亡位置已移除。"
+  ,"gui.endercompass.delete": "删除"
+  ,"gui.endercompass.close": "关闭"
+  ,"gui.endercompass.last_death": "上次死亡"
+}

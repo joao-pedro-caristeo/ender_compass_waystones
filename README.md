@@ -1,25 +1,35 @@
+# Ender Compass
 
-Installation information
-=======
+Mod NeoForge para Minecraft Java 1.21.1 que expande os itens vanilla Compass e
+Recovery Compass com memória persistente baseada em Data Components.
 
-This template repository can be directly cloned to get you started with a new
-mod. Simply create a new repository cloned from this one, by following the
-instructions provided by [GitHub](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+## Estado
 
-Once you have your clone, simply open the repository in the IDE of your choice. The usual recommendation for an IDE is either IntelliJ IDEA or Eclipse.
+Este repositório contém a fundação compilável: MDK oficial, configuração de
+servidor, alteração segura dos componentes padrão dos itens vanilla, modelo de
+dados imutável/validado e traduções. O fluxo completo de âncoras, menu,
+teletransporte e Smithing Table ainda não está implementado; veja `PLAN.md`.
 
-If at any point you are missing libraries in your IDE, or you've run into problems you can
-run `gradlew --refresh-dependencies` to refresh the local cache. `gradlew clean` to reset everything 
-{this does not affect your code} and then start the process again.
+## Desenvolvimento
 
-Mapping Names:
-============
-By default, the MDK is configured to use the official mapping names from Mojang for methods and fields 
-in the Minecraft codebase. These names are covered by a specific license. All modders should be aware of this
-license. For the latest license text, refer to the mapping file itself, or the reference copy here:
-https://github.com/NeoForged/NeoForm/blob/main/Mojang.md
+Requer JDK 21.
 
-Additional Resources: 
-==========
-Community Documentation: https://docs.neoforged.net/  
-NeoForged Discord: https://discord.neoforged.net/
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+./gradlew build
+./gradlew runClient
+./gradlew runServer
+./gradlew runGameTestServer
+./gradlew runData
+```
+
+O artefato é gerado em `build/libs/`.
+
+## Decisões
+
+- Nenhum item substituto e nenhum mixin: `ModifyDefaultComponentsEvent` altera
+  pilha/durabilidade dos registros vanilla.
+- Dados particulares usam `DataComponentType` persistente e sincronizado, com
+  `Codec`, `StreamCodec`, limites e cópias imutáveis.
+- A futura rede será autoritativa no servidor; o cliente nunca fornecerá uma
+  coordenada de teletransporte.

@@ -1,0 +1,45 @@
+{
+  "message.endercompass.ready": "엔더 나침반 기억이 초기화되었습니다.",
+  "message.endercompass.no_destinations": "이 나침반에는 기억된 목적지가 없습니다.",
+  "tooltip.endercompass.empty": "이름이 지정된 깃발로 표시된 마그네타이트를 기억할 수 있습니다.",
+  "tooltip.endercompass.destinations": "목적지: %s/%s",
+  "tooltip.endercompass.fuel": "엔더 진주: %s/16 · 후렴과일: %s/64",
+  "tooltip.endercompass.open": "우클릭하여 열기.",
+  "message.endercompass.anchor_uncharged": "리스폰 앵커는 충전되어 있어야 하며 네더에 있어야 합니다.",
+  "message.endercompass.banner_required": "이 앵커 근처에는 이름이 지정된 깃발이 필요합니다.",
+  "message.endercompass.full": "이 나침반은 더 이상 목적지를 기억할 수 없습니다.",
+  "message.endercompass.registered": "앵커 등록됨: %s",
+  "message.endercompass.updated": "앵커 기억이 업데이트되었습니다: %s"
+  ,"gui.endercompass.title": "엔더 나침반"
+  ,"gui.endercompass.select": "설정"
+  ,"anchor.endercompass.lodestone": "마그네타이트"
+  ,"anchor.endercompass.respawn_anchor": "리스폰 앵커"
+  ,"gui.endercompass.teleport": "이동"
+  ,"message.endercompass.no_active": "먼저 목적지를 선택하세요."
+  ,"message.endercompass.fuel_missing": "연료가 부족합니다."
+  ,"message.endercompass.durability_missing": "나침반이 너무 손상되었습니다."
+  ,"message.endercompass.cooldown": "나침반이 재충전 중입니다."
+  ,"message.endercompass.channeling": "순간이동을 시전 중..."
+  ,"message.endercompass.cancelled": "순간이동 시전이 취소되었습니다."
+  ,"message.endercompass.signal_lost": "신호가 끊겼습니다."
+  ,"message.endercompass.unsafe": "앵커 근처에서 안전한 도착 지점을 찾지 못했습니다."
+  ,"message.endercompass.recovery_upgrade_required": "먼저 대장간 테이블에서 이 회수 나침반을 업그레이드하세요. 지금은 일반 나침반을 사용하세요."
+  ,"status.endercompass.uncharged": "충전되지 않음"
+  ,"status.endercompass.trips": "이동 횟수: %s"
+  ,"status.endercompass.signal_lost": "신호 끊김"
+  ,"gui.endercompass.fuel": "연료"
+  ,"gui.endercompass.echo": "사망"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "사망 기록 없음"
+  ,"gui.endercompass.track_death": "추적"
+  ,"message.endercompass.tracking_death": "나침반이 이제 마지막 사망 위치를 추적합니다."
+  ,"message.endercompass.xp_required": "이 앵커를 기억하려면 경험치 레벨 %s이(가) 필요합니다."
+  ,"gui.endercompass.go": "이동"
+  ,"gui.endercompass.teleport_short": "순간이동"
+  ,"gui.endercompass.death_entry": "☠ 마지막 사망 · %s %s %s %s"
+  ,"message.endercompass.death_reached": "마지막 사망 흔적이 제거되었습니다."
+  ,"message.endercompass.death_cleared": "마지막 사망 위치가 제거되었습니다."
+  ,"gui.endercompass.delete": "삭제"
+  ,"gui.endercompass.close": "닫기"
+  ,"gui.endercompass.last_death": "마지막 사망"
+}

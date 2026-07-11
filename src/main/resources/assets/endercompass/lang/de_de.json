@@ -1,0 +1,45 @@
+{
+  "message.endercompass.ready": "Ender-Compass-Speicher initialisiert.",
+  "message.endercompass.no_destinations": "Dieser Compass hat keine gespeicherten Ziele.",
+  "tooltip.endercompass.empty": "Kann Lodestones speichern, die von benannten Bannern markiert sind.",
+  "tooltip.endercompass.destinations": "Ziele: %s/%s",
+  "tooltip.endercompass.fuel": "Ender Pearls: %s/16 · Chorus Fruits: %s/64",
+  "tooltip.endercompass.open": "Rechtsklick zum Öffnen.",
+  "message.endercompass.anchor_uncharged": "Der Respawn Anchor muss aufgeladen sein und sich im Nether befinden.",
+  "message.endercompass.banner_required": "Dieser Anker benötigt einen benannten Banner in der Nähe.",
+  "message.endercompass.full": "Dieser Compass kann keine weiteren Ziele speichern.",
+  "message.endercompass.registered": "Anker registriert: %s",
+  "message.endercompass.updated": "Ankerspeicher aktualisiert: %s"
+  ,"gui.endercompass.title": "Ender Compass"
+  ,"gui.endercompass.select": "Festlegen"
+  ,"anchor.endercompass.lodestone": "Lodestone"
+  ,"anchor.endercompass.respawn_anchor": "Respawn Anchor"
+  ,"gui.endercompass.teleport": "Los"
+  ,"message.endercompass.no_active": "Wähle zuerst ein Ziel aus."
+  ,"message.endercompass.fuel_missing": "Nicht genug Treibstoff."
+  ,"message.endercompass.durability_missing": "Der Compass ist zu stark beschädigt."
+  ,"message.endercompass.cooldown": "Der Compass lädt gerade ab."
+  ,"message.endercompass.channeling": "Teleportation wird kanalisiert..."
+  ,"message.endercompass.cancelled": "Teleportationskanalisierung abgebrochen."
+  ,"message.endercompass.signal_lost": "Signal verloren."
+  ,"message.endercompass.unsafe": "In der Nähe des Ankers wurde kein sicherer Ankunftsort gefunden."
+  ,"message.endercompass.recovery_upgrade_required": "Verbessere diesen Recovery Compass zuerst an einem Schmiedetisch. Benutze vorerst einen normalen Compass."
+  ,"status.endercompass.uncharged": "Keine Ladung"
+  ,"status.endercompass.trips": "Reisen: %s"
+  ,"status.endercompass.signal_lost": "Signal verloren"
+  ,"gui.endercompass.fuel": "Treibstoff"
+  ,"gui.endercompass.echo": "Tod"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "Kein Tod"
+  ,"gui.endercompass.track_death": "Verfolgen"
+  ,"message.endercompass.tracking_death": "Der Compass verfolgt jetzt deinen letzten Tod."
+  ,"message.endercompass.xp_required": "Du brauchst %s Erfahrungsstufe(n), um diesen Anker zu speichern."
+  ,"gui.endercompass.go": "Los"
+  ,"gui.endercompass.teleport_short": "Teleportieren"
+  ,"gui.endercompass.death_entry": "☠ Letzter Tod · %s %s %s %s"
+  ,"message.endercompass.death_reached": "Echo des letzten Todes gelöscht."
+  ,"message.endercompass.death_cleared": "Ort des letzten Todes entfernt."
+  ,"gui.endercompass.delete": "Löschen"
+  ,"gui.endercompass.close": "Schließen"
+  ,"gui.endercompass.last_death": "Letzter Tod"
+}

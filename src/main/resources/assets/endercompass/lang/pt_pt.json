@@ -1,0 +1,45 @@
+{
+  "message.endercompass.ready": "Memória do Ender Compass inicializada.",
+  "message.endercompass.no_destinations": "Este Compass não possui destinos memorizados.",
+  "tooltip.endercompass.empty": "Pode memorizar Lodestones marcadas por Estandartes nomeados.",
+  "tooltip.endercompass.destinations": "Destinos: %s/%s",
+  "tooltip.endercompass.fuel": "Ender Pearls: %s/16 · Chorus Fruits: %s/64",
+  "tooltip.endercompass.open": "Clique com o botão direito para abrir.",
+  "message.endercompass.anchor_uncharged": "A Respawn Anchor tem de estar carregada e no Nether.",
+  "message.endercompass.banner_required": "Esta âncora precisa de um Estandarte nomeado por perto.",
+  "message.endercompass.full": "Este Compass não pode memorizar mais destinos.",
+  "message.endercompass.registered": "Âncora registada: %s",
+  "message.endercompass.updated": "Memória da âncora atualizada: %s"
+  ,"gui.endercompass.title": "Ender Compass"
+  ,"gui.endercompass.select": "Definir"
+  ,"anchor.endercompass.lodestone": "Lodestone"
+  ,"anchor.endercompass.respawn_anchor": "Respawn Anchor"
+  ,"gui.endercompass.teleport": "Ir"
+  ,"message.endercompass.no_active": "Selecione um destino primeiro."
+  ,"message.endercompass.fuel_missing": "Combustível insuficiente."
+  ,"message.endercompass.durability_missing": "O Compass está demasiado danificado."
+  ,"message.endercompass.cooldown": "O Compass está em recarga."
+  ,"message.endercompass.channeling": "A canalizar teletransporte..."
+  ,"message.endercompass.cancelled": "Canalização do teletransporte cancelada."
+  ,"message.endercompass.signal_lost": "Sinal perdido."
+  ,"message.endercompass.unsafe": "Não foi possível encontrar um local seguro perto da âncora."
+  ,"message.endercompass.recovery_upgrade_required": "Melhore este Recovery Compass numa Smithing Table primeiro. Por agora, use um Compass normal."
+  ,"status.endercompass.uncharged": "Sem carga"
+  ,"status.endercompass.trips": "Viagens: %s"
+  ,"status.endercompass.signal_lost": "Sinal perdido"
+  ,"gui.endercompass.fuel": "Combustível"
+  ,"gui.endercompass.echo": "Morte"
+  ,"gui.endercompass.death_found": "%s %s %s %s"
+  ,"gui.endercompass.no_death": "Sem morte"
+  ,"gui.endercompass.track_death": "Rastrear"
+  ,"message.endercompass.tracking_death": "O Compass está agora a rastrear a sua última morte."
+  ,"message.endercompass.xp_required": "Precisa de %s nível(is) de experiência para memorizar esta âncora."
+  ,"gui.endercompass.go": "Ir"
+  ,"gui.endercompass.teleport_short": "Teletransportar"
+  ,"gui.endercompass.death_entry": "☠ Última morte · %s %s %s %s"
+  ,"message.endercompass.death_reached": "Eco da última morte removido."
+  ,"message.endercompass.death_cleared": "Localização da última morte removida."
+  ,"gui.endercompass.delete": "Eliminar"
+  ,"gui.endercompass.close": "Fechar"
+  ,"gui.endercompass.last_death": "Última Morte"
+}
