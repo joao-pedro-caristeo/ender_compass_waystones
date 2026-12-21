@@ -16,7 +16,7 @@ Ideas, pull requests, bug reports, translations, compatibility improvements, and
 
 ## About Ender Compass
 
-Ender Compass is a NeoForge mod for Minecraft Java 1.21.1 that expands the vanilla **Compass** and **Recovery Compass** using persistent memory powered by Minecraft Data Components.
+Ender Compass expands the vanilla **Compass** and **Recovery Compass** using persistent, synchronized item memory. Minecraft 1.20.1 uses item NBT; newer versions use Minecraft Data Components.
 
 The mod is designed around three main concepts:
 
@@ -38,11 +38,9 @@ There are:
 
 * No replacement compass items.
 * No replacement Recovery Compass.
-* No Mixins required for the core item modifications.
+* Vanilla Compass and Recovery Compass remain the registered items.
 
-Vanilla item behavior is extended using NeoForge's `ModifyDefaultComponentsEvent`.
-
-This allows Ender Compass to modify the default component configuration of the existing Minecraft item registrations while preserving compatibility with the vanilla item system.
+Each loader uses its supported item extension mechanism for compass durability and stack size.
 
 The goal is to make the mod feel like a natural extension of Minecraft.
 
@@ -170,64 +168,39 @@ This architecture prevents clients from requesting arbitrary coordinates.
 
 ---
 
-## Current Development Status
+## Supported versions and installation
 
-Ender Compass is currently under active development.
+Install the matching Ender Compass JAR on both client and server. Fabric builds also require Fabric API.
 
-The repository contains the compilable technical foundation of the mod.
+| Minecraft | Loader(s) | Java |
+| --- | --- | --- |
+| 1.20.1 | Forge, Fabric | 17 |
+| 1.21.1 | NeoForge, Fabric | 21 |
+| 26.4 | Forge, Fabric, NeoForge | 25 |
 
-Currently implemented foundations include:
+Register a Lodestone or a charged Nether Respawn Anchor with a nearby named Banner by sneaking and using a Compass on the block. Right-click the Compass to open destinations; sneak and right-click to open the refill interface. An installed Recovery Compass enables death-location tracking and teleportation.
 
-* Official NeoForge MDK structure
-* Server configuration
-* Safe modification of vanilla item default components
-* Persistent Data Components
-* Network synchronization codecs
-* Immutable and validated data models
-* Translation infrastructure
-
-The following systems are still under development:
-
-* Complete location anchor flow
-* Compass interface
-* Location navigation
-* Compass needle targeting
-* Teleportation system
-* Recovery Compass death integration
-* Ender resource storage
-* Smithing Table progression
-* Complete multiplayer validation
-* Full GameTest coverage
-
-See `PLAN.md` for the current implementation roadmap.
-
----
+Teleportation requires one Ender Pearl; crossing dimensions also consumes eight Chorus Fruit. A channel can be interrupted by movement, damage or an invalid destination. The compass has 128 durability.
 
 ## Development
 
-Ender Compass requires **JDK 21**.
+The root project is NeoForge 1.21.1. Other loader and Minecraft targets are under `targets/`.
 
-Configure `JAVA_HOME`:
+Set `JAVA_HOME_17`, `JAVA_HOME_21`, and `JAVA_HOME_25` to installed JDKs, then run:
 
-```sh id="9dzp6m"
-export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+```sh
+./scripts/build-all.sh
 ```
 
-Available Gradle tasks:
+The seven release JARs and SHA-256 checksums are collected into `dist/`.
 
-```sh id="a7p4x1"
-./gradlew build
-./gradlew runClient
-./gradlew runServer
-./gradlew runGameTestServer
-./gradlew runData
+For one target, for example Fabric 1.21.1:
+
+```sh
+JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget=fabric-1.21.1 :fabric-1.21.1:build
 ```
 
-The compiled mod artifact is generated in:
-
-```text
-build/libs/
-```
+For NeoForge 1.21.1, use `JAVA_HOME="$JAVA_HOME_21" ./gradlew build`.
 
 ---
 
@@ -239,17 +212,15 @@ Ender Compass follows several architectural principles.
 
 The mod does not register replacement versions of the vanilla Compass or Recovery Compass.
 
-NeoForge's `ModifyDefaultComponentsEvent` is used to safely modify the default components of the vanilla item registrations.
+Each loader extends the vanilla item registrations through its version-specific APIs or a scoped compatibility hook.
 
-### No Core Mixins
+### Loader compatibility
 
-The core compass extension architecture does not depend on Mixins.
-
-Whenever possible, NeoForge events, Data Components, networking APIs, and vanilla systems are preferred.
+Loader integrations use supported events, data storage, networking APIs, and vanilla systems wherever available.
 
 ### Data Components
 
-Private mod data uses persistent and synchronized `DataComponentType` implementations.
+Private mod data uses persistent and synchronized `DataComponentType` implementations on 1.21.1 and newer, and NBT on 1.20.1.
 
 Data structures provide:
 
@@ -325,7 +296,7 @@ The goal is to build a polished navigation and travel system together with the M
 
 Inspired by the quality, attention to detail, and community-driven spirit of Iron's Spells 'n Spellbooks and the wider Minecraft modding community.
 
-Built using NeoForge and Minecraft's Data Component system.
+Built for Forge, Fabric, and NeoForge using Minecraft item data and loader APIs.
 
 Temporary project assets may include original AI-assisted pixel-art assets.
 

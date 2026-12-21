@@ -38,3 +38,8 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+
+# Isolated loader runs and collected release artifacts
+run-client/
+run-server/
+dist/

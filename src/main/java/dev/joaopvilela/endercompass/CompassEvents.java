@@ -41,7 +41,8 @@ public final class CompassEvents {
         var death = player.getLastDeathLocation().get();
         if (death.dimension() != player.level().dimension() || player.blockPosition().distSqr(death.pos()) > 9) return;
         boolean trackingDeath = false;
-        for (ItemStack candidate : player.getInventory().items) {
+        for (int index = 0; index < player.getInventory().getContainerSize(); index++) {
+            ItemStack candidate = player.getInventory().getItem(index);
             var contents = candidate.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY);
             var tracker = candidate.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
             if (contents.copyOne().is(Items.RECOVERY_COMPASS) && tracker != null
@@ -52,6 +53,7 @@ public final class CompassEvents {
         }
         if (trackingDeath) {
             player.setLastDeathLocation(Optional.empty());
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new dev.joaopvilela.endercompass.network.ClearDeathLocationPayload());
             player.displayClientMessage(Component.translatable("message.endercompass.death_reached"), true);
         }
     }

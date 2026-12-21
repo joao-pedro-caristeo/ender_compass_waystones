@@ -40,12 +40,28 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
 
     // Destinations layout, in GUI pixels relative to leftPos/topPos.
     private static final int PAGE_SIZE = 5, ROW_H = 20, ROW_PITCH = 22, GAP = 2;
-    private static final int ARROW_W = 20, INFO_W = 170, GO_W = 34, TP_W = 64, X_W = 20;
-    private static final int ROW_W = ARROW_W * 2 + INFO_W + GO_W + TP_W + X_W + GAP * 5;
-    private static final int INFO_X = (ARROW_W + GAP) * 2, GO_X = INFO_X + INFO_W + GAP, TP_X = GO_X + GO_W + GAP, X_X = TP_X + TP_W + GAP;
-    private static final int ACTIVE_Y = 13, DURABILITY_Y = 26, LIST_Y = 44;
-    private static final int PAGER_Y = LIST_Y + PAGE_SIZE * ROW_PITCH + 10, PAGE_LABEL_Y = PAGER_Y + 26, HINT_Y = PAGE_LABEL_Y + 14;
-    private static final int LIST_H = HINT_Y + 10;
+    private static final int ARROW_W = 20, DEFAULT_INFO_WIDTH = 170, GO_W = 34, TP_W = 64, X_W = 20;
+    private static final int ROW_FIXED_WIDTH = ARROW_W * 2 + GO_W + TP_W + X_W + GAP * 5;
+    private static final int INFO_X = (ARROW_W + GAP) * 2;
+    private static final int ACTIVE_Y = 13, DURABILITY_Y = 26;
+    private int infoWidth = DEFAULT_INFO_WIDTH, rowWidth = ROW_FIXED_WIDTH + DEFAULT_INFO_WIDTH;
+    private int goX, tpX, deleteX, listY, pagerY, pageLabelY, hintY;
+    private boolean compactStock;
+
+    private void layoutDestinations() {
+        infoWidth = Math.min(DEFAULT_INFO_WIDTH, Math.max(100, width - ROW_FIXED_WIDTH - 4));
+        rowWidth = ROW_FIXED_WIDTH + infoWidth;
+        goX = INFO_X + infoWidth + GAP;
+        tpX = goX + GO_W + GAP;
+        deleteX = tpX + TP_W + GAP;
+        compactStock = width - rowWidth < 56;
+        listY = compactStock ? 60 : 44;
+        pagerY = listY + PAGE_SIZE * ROW_PITCH + 10;
+        pageLabelY = pagerY + 26;
+        hintY = pageLabelY + 14;
+        imageWidth = rowWidth;
+        imageHeight = hintY + 10;
+    }
 
     // Fuel layout, in GUI pixels relative to leftPos/topPos (slots themselves live in CompassMenu).
     private static final int COMPASS_X = 75, COMPASS_Y = 18;
@@ -65,7 +81,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
             titleLabelX = 8; titleLabelY = 6;
             inventoryLabelX = 8; inventoryLabelY = imageHeight - 94;
         } else {
-            imageWidth = ROW_W; imageHeight = LIST_H;
+            imageWidth = rowWidth; imageHeight = 214;
         }
     }
 
@@ -140,6 +156,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     // ---------------------------------------------------------------- widgets
 
     @Override protected void init() {
+        if (!menu.management()) layoutDestinations();
         super.init();
         page = Math.min(page, pages() - 1);
         rebuild();
@@ -173,30 +190,30 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         int first = page * PAGE_SIZE;
         for (int visual = 0; visual < PAGE_SIZE && first + visual < entries.size(); visual++) {
             Entry entry = entries.get(first + visual);
-            int y = topPos + LIST_Y + visual * ROW_PITCH;
+            int y = topPos + listY + visual * ROW_PITCH;
             if (entry.death()) {
                 GlobalPos death = menu.lastDeath().get();
                 Component blocker = teleportBlocker(death.dimension().location(), null);
-                addButton(goLabel(trackingDeath()), GO_X, y, GO_W, CompassMenu.BUTTON_TRACK_DEATH, true, null);
-                addButton(Component.translatable("gui.endercompass.teleport_short"), TP_X, y, TP_W, CompassMenu.BUTTON_TELEPORT_DEATH, blocker == null, blocker);
-                addButton(Component.literal("×"), X_X, y, X_W, CompassMenu.BUTTON_CLEAR_DEATH, true, Component.translatable("gui.endercompass.delete"));
+                addButton(goLabel(trackingDeath()), goX, y, GO_W, CompassMenu.BUTTON_TRACK_DEATH, true, null);
+                addButton(Component.translatable("gui.endercompass.teleport_short"), tpX, y, TP_W, CompassMenu.BUTTON_TELEPORT_DEATH, blocker == null, blocker);
+                addButton(Component.literal("×"), deleteX, y, X_W, CompassMenu.BUTTON_CLEAR_DEATH, true, Component.translatable("gui.endercompass.delete"));
             } else {
                 int index = entry.anchor();
                 AnchorData anchor = memory.anchors().get(index);
                 Component blocker = teleportBlocker(anchor.dimension(), anchor);
                 addButton(Component.literal("↑"), 0, y, ARROW_W, UP_ID_BASE + index, index > 0, null);
                 addButton(Component.literal("↓"), ARROW_W + GAP, y, ARROW_W, DOWN_ID_BASE + index, index < memory.anchors().size() - 1, null);
-                addButton(goLabel(isActive(anchor)), GO_X, y, GO_W, index, true, null);
-                addButton(Component.translatable("gui.endercompass.teleport_short"), TP_X, y, TP_W, TELEPORT_ID_BASE + index, blocker == null, blocker);
-                addButton(Component.literal("×"), X_X, y, X_W, REMOVE_ID_BASE + index, true, Component.translatable("gui.endercompass.delete"));
+                addButton(goLabel(isActive(anchor)), goX, y, GO_W, index, true, null);
+                addButton(Component.translatable("gui.endercompass.teleport_short"), tpX, y, TP_W, TELEPORT_ID_BASE + index, blocker == null, blocker);
+                addButton(Component.literal("×"), deleteX, y, X_W, REMOVE_ID_BASE + index, true, Component.translatable("gui.endercompass.delete"));
             }
         }
 
-        int pagerX = leftPos + (ROW_W - 200) / 2;
+        int pagerX = leftPos + (rowWidth - 200) / 2;
         Button previous = Button.builder(Component.translatable("gui.endercompass.previous"), b -> turn(-1))
-                .bounds(pagerX, topPos + PAGER_Y, 95, 20).build();
+                .bounds(pagerX, topPos + pagerY, 95, 20).build();
         Button next = Button.builder(Component.translatable("gui.endercompass.next"), b -> turn(1))
-                .bounds(pagerX + 105, topPos + PAGER_Y, 95, 20).build();
+                .bounds(pagerX + 105, topPos + pagerY, 95, 20).build();
         previous.active = page > 0;
         next.active = page < pages() - 1;
         add(previous); add(next);
@@ -243,7 +260,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     }
 
     private void renderDestinations(GuiGraphics g) {
-        int centerX = leftPos + ROW_W / 2;
+        int centerX = leftPos + rowWidth / 2;
         g.drawCenteredString(font, title, centerX, topPos, WHITE);
         CompassMemory memory = memory();
         if (memory == null) return;
@@ -262,21 +279,26 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
                     stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()), centerX, topPos + DURABILITY_Y, MUTED);
         }
 
-        renderStock(g, memory, leftPos - 26, topPos + LIST_Y);
+        if (compactStock) {
+            int x = centerX - (menu.hasEchoCompass() ? 32 : 20);
+            renderCounted(g, new ItemStack(Items.ENDER_PEARL), memory.pearls(), x, topPos + 38);
+            renderCounted(g, new ItemStack(Items.CHORUS_FRUIT), memory.chorus(), x + 24, topPos + 38);
+            if (menu.hasEchoCompass()) g.renderFakeItem(new ItemStack(Items.RECOVERY_COMPASS), x + 48, topPos + 38);
+        } else renderStock(g, memory, leftPos - 26, topPos + listY);
 
         List<Entry> entries = entries();
         if (entries.isEmpty()) {
-            g.drawCenteredString(font, Component.translatable("message.endercompass.no_destinations"), centerX, topPos + LIST_Y + 20, TEXT);
-            g.drawCenteredString(font, Component.translatable("tooltip.endercompass.empty"), centerX, topPos + LIST_Y + 34, MUTED);
-            g.drawCenteredString(font, Component.translatable("gui.endercompass.fuel_hint"), centerX, topPos + HINT_Y, MUTED);
+            g.drawCenteredString(font, Component.translatable("message.endercompass.no_destinations"), centerX, topPos + listY + 20, TEXT);
+            g.drawCenteredString(font, Component.translatable("tooltip.endercompass.empty"), centerX, topPos + listY + 34, MUTED);
+            g.drawCenteredString(font, Component.translatable("gui.endercompass.fuel_hint"), centerX, topPos + hintY, MUTED);
             return;
         }
         int first = page * PAGE_SIZE;
         for (int visual = 0; visual < PAGE_SIZE && first + visual < entries.size(); visual++) {
-            renderRow(g, entries.get(first + visual), topPos + LIST_Y + visual * ROW_PITCH, memory);
+            renderRow(g, entries.get(first + visual), topPos + listY + visual * ROW_PITCH, memory);
         }
-        g.drawCenteredString(font, Component.translatable("gui.endercompass.page", page + 1, pages()), centerX, topPos + PAGE_LABEL_Y, MUTED);
-        g.drawCenteredString(font, Component.translatable("gui.endercompass.fuel_hint"), centerX, topPos + HINT_Y, MUTED);
+        g.drawCenteredString(font, Component.translatable("gui.endercompass.page", page + 1, pages()), centerX, topPos + pageLabelY, MUTED);
+        g.drawCenteredString(font, Component.translatable("gui.endercompass.fuel_hint"), centerX, topPos + hintY, MUTED);
     }
 
     private Component activeName(CompassMemory memory) {
@@ -300,8 +322,8 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
 
     private void renderRow(GuiGraphics g, Entry entry, int y, CompassMemory memory) {
         int x = leftPos + INFO_X;
-        g.fill(x, y, x + INFO_W, y + ROW_H, INFO_LINE);
-        g.fill(x + 1, y + 1, x + INFO_W - 1, y + ROW_H - 1, INFO_FILL);
+        g.fill(x, y, x + infoWidth, y + ROW_H, INFO_LINE);
+        g.fill(x + 1, y + 1, x + infoWidth - 1, y + ROW_H - 1, INFO_FILL);
 
         String name; int nameColor; String right; int rightColor = TEXT;
         ResourceLocation dimension; BlockPos pos; boolean showCost = true;
@@ -330,7 +352,9 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         }
 
         // Right to left: status or distance, then the cost with full-size item icons.
-        int cursor = x + INFO_W - 5;
+        int cursor = x + infoWidth - 5;
+        int maxRight = Math.max(20, infoWidth - (showCost ? 82 : 44));
+        if (font.width(right) > maxRight) right = font.plainSubstrByWidth(right, Math.max(0, maxRight - font.width("..."))) + "...";
         cursor -= font.width(right);
         g.drawString(font, right, cursor, y + 6, rightColor);
         cursor -= 6;
@@ -343,7 +367,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         int nameX = x + 20;
         int available = cursor - 4 - nameX;
         String shown = font.width(name) > available ? font.plainSubstrByWidth(name, Math.max(0, available - font.width("..."))) + "..." : name;
-        g.drawString(font, shown, nameX, y + 6, nameColor);
+        if (available >= font.width("...")) g.drawString(font, shown, nameX, y + 6, nameColor);
     }
 
     /** Draws "icon amount" ending at {@code right}; returns the new left edge. */
@@ -446,8 +470,8 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     private void renderRowTooltip(GuiGraphics g, int mouseX, int mouseY) {
         CompassMemory memory = memory();
         if (memory == null) return;
-        int relX = mouseX - leftPos - INFO_X, relY = mouseY - topPos - LIST_Y;
-        if (relX < 0 || relX >= INFO_W || relY < 0 || relY % ROW_PITCH >= ROW_H) return;
+        int relX = mouseX - leftPos - INFO_X, relY = mouseY - topPos - listY;
+        if (relX < 0 || relX >= infoWidth || relY < 0 || relY % ROW_PITCH >= ROW_H) return;
         List<Entry> entries = entries();
         int index = page * PAGE_SIZE + relY / ROW_PITCH;
         if (relY / ROW_PITCH >= PAGE_SIZE || index >= entries.size()) return;

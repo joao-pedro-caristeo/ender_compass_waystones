@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+[[mods]]
+modId="endercompass"
+version="1.1.1"
+displayName="Ender Compass"
+authors="The Steel Soul"
+displayURL="https://github.com/joao-pedro-caristeo/ender_compass_waystones"
+logoFile="assets/endercompass/icon.png"
+description="Persistent anchor navigation, fuel and teleportation for vanilla compasses."
+[[dependencies.endercompass]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.endercompass]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"

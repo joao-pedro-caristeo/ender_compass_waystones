@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.29'
+}
+version = '1.1.1'
+group = 'dev.joaopvilela.endercompass'
+base { archivesName = 'endercompass-forge-26.4' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+// Forge's classpath mod locator expects META-INF/mods.toml beside compiled
+// @Mod classes when launching an exploded development mod.
+sourceSets.main.output.resourcesDir = tasks.named('compileJava').get().destinationDirectory.get().asFile
+tasks.named('processResources') {
+    dependsOn tasks.named('compileJava')
+}
+minecraft {
+    runs {
+        register('server') {
+            mods { endercompass { source sourceSets.main } }
+            workingDir = layout.projectDirectory.dir('run-server')
+            args '--nogui'
+        }
+        register('client') {
+            mods { endercompass { source sourceSets.main } }
+            workingDir = layout.projectDirectory.dir('run')
+            if (System.getProperty('os.name').toLowerCase().contains('mac')) jvmArgs '-XstartOnFirstThread'
+        }
+    }
+}
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+dependencies {
+    implementation minecraft.dependency('net.minecraftforge:forge:26.4-67.0.8')
+}
+tasks.named('processResources') {
+    from('../../src/main/resources') { include 'assets/**', 'data/**' }
+}

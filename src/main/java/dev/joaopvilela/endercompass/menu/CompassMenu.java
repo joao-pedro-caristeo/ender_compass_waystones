@@ -71,7 +71,6 @@ public final class CompassMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
             addSlot(playerSlot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
         for (int col = 0; col < 9; col++) addSlot(playerSlot(inventory, col, 8 + col * 18, 142));
-        internal.addListener(ignored -> saveInternal());
         loading = false;
     }
 
@@ -82,8 +81,12 @@ public final class CompassMenu extends AbstractContainerMenu {
             @Override public boolean isActive() { return management; }
         };
     }
-    private Slot playerSlot(Inventory inventory, int index, int x, int y) {
-        return new Slot(inventory, index, x, y) { @Override public boolean isActive() { return management; } };
+    private Slot playerSlot(Inventory inventory, int inventoryIndex, int x, int y) {
+        return new Slot(inventory, inventoryIndex, x, y) {
+            @Override public boolean isActive() { return management; }
+            @Override public boolean mayPickup(Player player) { return inventoryIndex != compassSlot && super.mayPickup(player); }
+            @Override public boolean mayPlace(ItemStack candidate) { return inventoryIndex != compassSlot && super.mayPlace(candidate); }
+        };
     }
     public boolean management() { return management; }
     public ItemStack stack() { return inventory.getItem(compassSlot); }
@@ -92,18 +95,21 @@ public final class CompassMenu extends AbstractContainerMenu {
     public java.util.Optional<GlobalPos> lastDeath() { return hasEchoCompass() ? deathLocation : java.util.Optional.empty(); }
 
     private void saveInternal() {
-        if (loading || memory() == null) return;
+        if (loading || inventory.player.level().isClientSide || !stillValid(inventory.player)) return;
         stack().set(ModComponents.MEMORY.get(), memory().withFuel(internal.getItem(0).getCount(), internal.getItem(1).getCount()));
         if (internal.getItem(2).isEmpty()) stack().remove(DataComponents.CONTAINER);
         else stack().set(DataComponents.CONTAINER,
                 ItemContainerContents.fromItems(java.util.List.of(internal.getItem(2).copyWithCount(1))));
         inventory.setChanged();
+        if (inventory.player instanceof ServerPlayer server)
+            server.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, compassSlot, stack()));
     }
     @Override public boolean stillValid(Player player) {
-        CompassMemory current = memory(); return current != null && current.stackId().equals(stackId);
+        CompassMemory current = memory();
+        return (stack().is(Items.COMPASS) || stack().is(Items.RECOVERY_COMPASS)) && current != null && current.stackId().equals(stackId);
     }
     @Override public boolean clickMenuButton(Player player, int id) {
-        if (!stillValid(player)) return false;
+        if (!stillValid(player) || management && id != BUTTON_SHOW_DESTINATIONS || !management && id == BUTTON_SHOW_DESTINATIONS) return false;
         if (id == BUTTON_SHOW_DESTINATIONS) {
             saveInternal();
             if (player instanceof ServerPlayer server) dev.joaopvilela.endercompass.CompassEvents.openCompass(server, compassSlot, false);
@@ -171,9 +177,15 @@ public final class CompassMenu extends AbstractContainerMenu {
             server.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, compassSlot, stack()));
         broadcastChanges();
     }
+    @Override public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        if (!management || !stillValid(player)) return;
+        if (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot) return;
+        super.clicked(slotId, button, type, player);
+        saveInternal();
+    }
     @Override public ItemStack quickMoveStack(Player player, int clicked) {
-        if (!management) return ItemStack.EMPTY;
-        Slot slot = slots.get(clicked); if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (!management || !stillValid(player) || clicked < 0 || clicked >= slots.size()) return ItemStack.EMPTY;
+        Slot slot = slots.get(clicked); if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack original = slot.getItem(); ItemStack result = original.copy();
         if (clicked < INTERNAL_SLOTS) {
             if (!moveItemStackTo(original, INTERNAL_SLOTS, slots.size(), true)) return ItemStack.EMPTY;

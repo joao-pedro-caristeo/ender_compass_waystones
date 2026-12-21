@@ -5,27 +5,51 @@ on: [push, pull_request]
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [neoforge-1.21.1, forge-1.20.1, fabric-1.20.1, fabric-1.21.1, forge-26.4, fabric-26.4, neoforge-26.4]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          fetch-tags: true
-
-      - name: Setup JDK 21
+      - name: Setup Java toolchains
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
-
+          java-version: |
+            17
+            21
+            25
+          distribution: temurin
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Build with Gradle
-        run: ./gradlew build
-
-      - name: Upload mod jar
+      - name: Build target
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          export JAVA_HOME_17="$JAVA_HOME_17_X64" JAVA_HOME_21="$JAVA_HOME_21_X64" JAVA_HOME_25="$JAVA_HOME_25_X64"
+          version=$(sed -n 's/^mod_version=//p' gradle.properties)
+          mkdir -p dist
+          if [[ "$TARGET" == neoforge-1.21.1 ]]; then
+            JAVA_HOME="$JAVA_HOME_21" ./gradlew build --console=plain
+            source="build/libs/endercompass-$version.jar"
+          else
+            JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget="$TARGET" ":$TARGET:build" --console=plain
+            if [[ "$TARGET" == forge-1.20.1 ]]; then
+              source="targets/$TARGET/build/libs/endercompass-$TARGET-$version-srg.jar"
+            else
+              source="targets/$TARGET/build/libs/endercompass-$TARGET-$version.jar"
+            fi
+          fi
+          jar="endercompass-$TARGET-$version.jar"
+          cp "$source" "dist/$jar"
+          (cd dist && sha256sum "$jar" > "$jar.sha256")
+      - name: Upload mod jar and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: endercompass-jar
-          path: build/libs/*.jar
+          name: endercompass-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
