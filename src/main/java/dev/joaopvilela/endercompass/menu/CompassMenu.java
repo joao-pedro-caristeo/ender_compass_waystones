@@ -27,6 +27,8 @@ import java.util.UUID;
 /** Vanilla-style transactional menu. Slots 0/1/2 belong to this exact Compass stack. */
 public final class CompassMenu extends AbstractContainerMenu {
     public static final int INTERNAL_SLOTS = 3;
+    public static final int BUTTON_TELEPORT_ACTIVE = 300, BUTTON_TRACK_DEATH = 301, BUTTON_TELEPORT_DEATH = 302,
+            BUTTON_CLEAR_DEATH = 303, BUTTON_SHOW_DESTINATIONS = 900;
     private final Inventory inventory;
     private final int compassSlot;
     private final UUID stackId;
@@ -61,12 +63,14 @@ public final class CompassMenu extends AbstractContainerMenu {
         ItemStack echo = stored.copyOne();
         if (!echo.isEmpty()) internal.setItem(2, echo);
 
-        addSlot(filtered(0, -25, 28, Items.ENDER_PEARL, 16));
-        addSlot(filtered(1, -25, 52, Items.CHORUS_FRUIT, 64));
-        addSlot(filtered(2, -25, 76, Items.RECOVERY_COMPASS, 1));
+        // Fuel screen: pearl and chorus feed the Compass from the sides, the Recovery Compass sits below it.
+        addSlot(filtered(0, 31, 25, Items.ENDER_PEARL, 16));
+        addSlot(filtered(1, 129, 25, Items.CHORUS_FRUIT, 64));
+        addSlot(filtered(2, 80, 51, Items.RECOVERY_COMPASS, 1));
+        // Standard 176x166 container inventory.
         for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
-            addSlot(playerSlot(inventory, col + row * 9 + 9, 69 + col * 18, 151 + row * 18));
-        for (int col = 0; col < 9; col++) addSlot(playerSlot(inventory, col, 69 + col * 18, 209));
+            addSlot(playerSlot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+        for (int col = 0; col < 9; col++) addSlot(playerSlot(inventory, col, 8 + col * 18, 142));
         internal.addListener(ignored -> saveInternal());
         loading = false;
     }
@@ -100,16 +104,21 @@ public final class CompassMenu extends AbstractContainerMenu {
     }
     @Override public boolean clickMenuButton(Player player, int id) {
         if (!stillValid(player)) return false;
-        if (id == 300) {
+        if (id == BUTTON_SHOW_DESTINATIONS) {
+            saveInternal();
+            if (player instanceof ServerPlayer server) dev.joaopvilela.endercompass.CompassEvents.openCompass(server, compassSlot, false);
+            return true;
+        }
+        if (id == BUTTON_TELEPORT_ACTIVE) {
             saveInternal();
             // With no teleport fuel, Go remains useful: an installed Recovery
             // Compass switches the physical needle to the last-death position.
             if (memory().pearls() == 0 && hasEchoCompass() && player.getLastDeathLocation().isPresent()) return trackLastDeath(player);
             return TeleportChannelService.start(player, stack(), stackId);
         }
-        if (id == 301) return trackLastDeath(player);
-        if (id == 302) { saveInternal(); return hasEchoCompass() && TeleportChannelService.startDeath(player, stack(), stackId); }
-        if (id == 303) return clearLastDeath(player);
+        if (id == BUTTON_TRACK_DEATH) return trackLastDeath(player);
+        if (id == BUTTON_TELEPORT_DEATH) { saveInternal(); return hasEchoCompass() && TeleportChannelService.startDeath(player, stack(), stackId); }
+        if (id == BUTTON_CLEAR_DEATH) return clearLastDeath(player);
         if (id >= 600) {
             boolean down = id >= 700;
             int orderIndex = down ? id - 700 : id - 600;

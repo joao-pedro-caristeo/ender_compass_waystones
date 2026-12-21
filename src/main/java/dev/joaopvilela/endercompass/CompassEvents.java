@@ -77,7 +77,14 @@ public final class CompassEvents {
         }
         var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
         int slot = event.getHand() == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
-        boolean management = player.isShiftKeyDown();
+        openCompass(player, slot, player.isShiftKeyDown());
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        event.setCanceled(true);
+    }
+
+    /** Opens the destinations screen ({@code management=false}) or the fuel screen for the Compass in {@code slot}. */
+    public static void openCompass(net.minecraft.server.level.ServerPlayer player, int slot, boolean management) {
+        ItemStack stack = player.getInventory().getItem(slot);
         refreshAnchors(player, stack);
         player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, stack));
         player.openMenu(new SimpleMenuProvider((id, inventory, ignored) -> new CompassMenu(id, inventory, slot, management),
@@ -87,8 +94,6 @@ public final class CompassEvents {
                     buffer.writeBoolean(death.isPresent());
                     death.ifPresent(pos -> net.minecraft.core.GlobalPos.STREAM_CODEC.encode(buffer, pos));
                 });
-        event.setCancellationResult(InteractionResult.SUCCESS);
-        event.setCanceled(true);
     }
 
     private static void refreshAnchors(net.minecraft.server.level.ServerPlayer player, ItemStack stack) {
