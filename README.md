@@ -176,6 +176,9 @@ Install the matching Ender Compass JAR on both client and server. Fabric builds 
 | --- | --- | --- |
 | 1.20.1 | Forge, Fabric | 17 |
 | 1.21.1 | NeoForge, Fabric | 21 |
+| 1.21.11 | Forge, Fabric, NeoForge | 21 |
+| 26.2 | Forge, Fabric, NeoForge | 25 |
+| 26.3 | Forge, Fabric, NeoForge | 25 |
 | 26.4 | Forge, Fabric, NeoForge | 25 |
 
 Register a Lodestone or a charged Nether Respawn Anchor with a nearby named Banner by sneaking and using a Compass on the block. Right-click the Compass to open destinations; sneak and right-click to open the refill interface. An installed Recovery Compass enables death-location tracking and teleportation.
@@ -192,7 +195,7 @@ Set `JAVA_HOME_17`, `JAVA_HOME_21`, and `JAVA_HOME_25` to installed JDKs, then r
 ./scripts/build-all.sh
 ```
 
-The seven release JARs and SHA-256 checksums are collected into `dist/`.
+The 16 release JARs and SHA-256 checksums are collected into `dist/`.
 
 For one target, for example Fabric 1.21.1:
 

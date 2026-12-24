@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[65,)"
+license="All Rights Reserved"
+[[mods]]
+modId="endercompass"
+version="1.1.1"
+displayName="Ender Compass"
+authors="Caristeo Tecnologia"
+description="Memorize named anchors, track destinations and safely teleport using your vanilla compass."
+[[dependencies.endercompass]]
+modId="forge"
+mandatory=true
+versionRange="[65.1.10,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.endercompass]]
+modId="minecraft"
+mandatory=true
+versionRange="[26.2]"
+ordering="NONE"
+side="BOTH"

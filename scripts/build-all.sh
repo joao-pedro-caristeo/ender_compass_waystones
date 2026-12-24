@@ -9,7 +9,15 @@ version=$(sed -n 's/^mod_version=//p' gradle.properties)
 mkdir -p dist
 JAVA_HOME="$JAVA_HOME_21" ./gradlew build --console=plain
 cp "build/libs/endercompass-$version.jar" "dist/endercompass-neoforge-1.21.1-$version.jar"
-for target in forge-1.20.1 fabric-1.20.1 fabric-1.21.1 forge-26.4 fabric-26.4 neoforge-26.4; do
+targets=(
+    forge-1.20.1 fabric-1.20.1
+    fabric-1.21.1
+    forge-1.21.11 fabric-1.21.11 neoforge-1.21.11
+    forge-26.2 fabric-26.2 neoforge-26.2
+    forge-26.3 fabric-26.3 neoforge-26.3
+    forge-26.4 fabric-26.4 neoforge-26.4
+)
+for target in "${targets[@]}"; do
     JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget="$target" ":$target:build" --console=plain
     if [[ "$target" == forge-1.20.1 ]]; then
         source="targets/$target/build/libs/endercompass-$target-$version-srg.jar"

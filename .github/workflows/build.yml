@@ -8,7 +8,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [neoforge-1.21.1, forge-1.20.1, fabric-1.20.1, fabric-1.21.1, forge-26.4, fabric-26.4, neoforge-26.4]
+        target:
+          - forge-1.20.1
+          - fabric-1.20.1
+          - neoforge-1.21.1
+          - fabric-1.21.1
+          - forge-1.21.11
+          - fabric-1.21.11
+          - neoforge-1.21.11
+          - forge-26.2
+          - fabric-26.2
+          - neoforge-26.2
+          - forge-26.3
+          - fabric-26.3
+          - neoforge-26.3
+          - forge-26.4
+          - fabric-26.4
+          - neoforge-26.4
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -1,0 +1,19 @@
+plugins { id 'java-library'; id 'net.neoforged.moddev' version '2.0.151' }
+version = '1.1.1'
+group = 'dev.joaopvilela.endercompass'
+base { archivesName = 'endercompass-neoforge-26.3' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+repositories { mavenCentral() }
+neoForge {
+    version = '26.3.0.119'
+    runs {
+        client { client(); gameDirectory = project.file('run') }
+        server { server(); gameDirectory = project.file('run-server'); programArgument '--nogui' }
+    }
+    mods { endercompass { sourceSet sourceSets.main } }
+}
+ext.inheritedJavaTargets = ['neoforge-26.4']
+apply from: rootProject.file('inherited-java.gradle')
+sourceSets.main.resources.srcDir(rootProject.file('../src/main/resources'))
+tasks.named('processResources') { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

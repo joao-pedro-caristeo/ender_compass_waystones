@@ -1,0 +1,16 @@
+def localJava = file('src/main/java')
+def inheritedJava = layout.buildDirectory.dir('generated/inheritedJava')
+
+tasks.register('syncInheritedJava', Sync) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    inputs.files(localJava)
+    inheritedJavaTargets.each { target ->
+        from(rootProject.file("$target/src/main/java")) {
+            exclude { item -> new File(localJava, item.relativePath.pathString).isFile() }
+        }
+    }
+    into(inheritedJava)
+}
+
+sourceSets.main.java.srcDir(inheritedJava)
+tasks.named('compileJava') { dependsOn 'syncInheritedJava' }
