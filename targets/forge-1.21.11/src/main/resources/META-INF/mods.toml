@@ -5,6 +5,7 @@ license="All Rights Reserved"
 modId="endercompass"
 version="1.1.1"
 displayName="Ender Compass"
+logoFile="assets/endercompass/icon.png"
 authors="Caristeo Tecnologia"
 description="Memorize named anchors, track destinations and safely teleport using your vanilla compass."
 [[dependencies.endercompass]]
