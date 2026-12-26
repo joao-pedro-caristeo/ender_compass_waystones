@@ -77,7 +77,7 @@ jobs:
             t=$(basename "$dir")
             jar=$(ls "$dir"*-srg.jar 2>/dev/null | head -1)
             [ -z "$jar" ] && jar=$(ls "$dir"*.jar | grep -v -E -- '-(dev|sources|downgraded-dev|java8-dev)\.jar$' | head -1)
-            v=$(basename "$jar" | sed -E "s/^endercompass-$t-([0-9.]+).*/\1/")
+            v=$(basename "$jar" | sed -E "s/^endercompass-$t-([0-9]+(\\.[0-9]+)*).*/\1/")
             cp "$jar" "out/endercompass-$t-$v.jar"
           done
           ls out | tee out/FILES.txt
