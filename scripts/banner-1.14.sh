@@ -12,3 +12,4 @@ done
 sed -i 's/\[31,)/[28,)/g; s/\[1\.15\.2\]/[1.14.4]/' forge-1.14.4/src/main/resources/META-INF/mods.toml
 sed -i 's/"pack_format": 5/"pack_format": 4/' forge-1.14.4/src/main/resources/pack.mcmeta
 sed -i 's/"minecraft": "1.15.x"/"minecraft": "1.14.x"/' fabric-1.14.4/src/main/resources/fabric.mod.json
+sed -i "s/InteractionResultHolder.success(player.getItemInHand(hand))/new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand))/; s/InteractionResultHolder.pass(player.getItemInHand(hand))/new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand))/" fabric-1.14.4/src/main/java/dev/joaopvilela/endercompass/EnderCompass.java

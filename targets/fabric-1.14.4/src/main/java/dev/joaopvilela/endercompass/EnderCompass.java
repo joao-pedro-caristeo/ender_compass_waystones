@@ -44,7 +44,7 @@ public final class EnderCompass implements ModInitializer {
         });
         ServerTickCallback.EVENT.register(server -> { for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) Core.tick(p); });
         UseItemCallback.EVENT.register((player, level, hand) -> Core.use(player, hand)
-                ? InteractionResultHolder.success(player.getItemInHand(hand)) : InteractionResultHolder.pass(player.getItemInHand(hand)));
+                ? new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand)) : new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand)));
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> Core.useOnBlock(player, hand, hit.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
     }
 }
