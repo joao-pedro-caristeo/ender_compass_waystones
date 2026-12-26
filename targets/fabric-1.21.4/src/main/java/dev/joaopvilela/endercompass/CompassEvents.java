@@ -83,7 +83,7 @@ public final class CompassEvents {
         if (level.isClientSide()) return InteractionResult.SUCCESS;
         if (!(raw instanceof net.minecraft.server.level.ServerPlayer player)) return InteractionResult.PASS;
         if (stack.get(ModComponents.MEMORY.get()) == null) stack.set(ModComponents.MEMORY.get(), CompassMemory.empty(false));
-        int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : 40;
+        int slot = hand == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
         openCompass(player, slot, player.isShiftKeyDown());
         return InteractionResult.SUCCESS;
     }

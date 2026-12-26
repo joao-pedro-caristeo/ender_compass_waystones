@@ -78,7 +78,7 @@ public final class CompassEvents {
             stack.set(ModComponents.MEMORY.get(), CompassMemory.empty(false));
         }
         var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
-        int slot = event.getHand() == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : 40;
+        int slot = event.getHand() == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
         openCompass(player, slot, player.isShiftKeyDown());
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);

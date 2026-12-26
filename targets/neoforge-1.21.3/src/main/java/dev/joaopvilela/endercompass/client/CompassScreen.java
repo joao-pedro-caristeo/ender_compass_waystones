@@ -8,7 +8,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -402,7 +401,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         arrow(g, x + chorus.x - 23, y + chorus.y + 4, 20, false);
 
         for (Slot slot : menu.slots) {
-            if (slot.isActive()) g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            if (slot.isActive()) g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, SLOT, x + slot.x - 1, y + slot.y - 1, 18, 18);
         }
         placeholder(g, 0, Items.ENDER_PEARL);
         placeholder(g, 1, Items.CHORUS_FRUIT);
@@ -459,7 +458,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         int index = menu.slots.indexOf(hoveredSlot);
         if (index < 0 || index >= CompassMenu.INTERNAL_SLOTS) return;
         Item item = index == 0 ? Items.ENDER_PEARL : index == 1 ? Items.CHORUS_FRUIT : Items.RECOVERY_COMPASS;
-        g.setTooltipForNextFrame(font, List.of(new ItemStack(item).getHoverName(),
+        g.renderTooltip(font, List.of(new ItemStack(item).getHoverName(),
                 Component.translatable("gui.endercompass.slot_limit", hoveredSlot.getMaxStackSize()).withColor(MUTED)), java.util.Optional.empty(), mouseX, mouseY);
     }
 
@@ -485,7 +484,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
             lines.add(Component.translatable(anchor.type() == AnchorData.Type.LODESTONE
                     ? "anchor.endercompass.lodestone" : "anchor.endercompass.respawn_anchor").withColor(MUTED));
         }
-        g.setTooltipForNextFrame(font, lines, java.util.Optional.empty(), mouseX, mouseY);
+        g.renderTooltip(font, lines, java.util.Optional.empty(), mouseX, mouseY);
     }
 
     private String dimensionName(ResourceLocation dimension) {

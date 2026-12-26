@@ -24,6 +24,14 @@ def fix(s, path):
         if 'neoforge-' in path and path.endswith('client/ClientEvents.java'):
             s = re.sub(r'\n    @SubscribeEvent public static void payloads\(RegisterClientPayloadHandlersEvent event\) \{.*?\n    \}\n', '\n', s, flags=re.S)
             s = s.replace('import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;\n', '')
+    if v < (1, 21, 6):
+        s = s.replace('g.blitSprite(RenderPipelines.GUI_TEXTURED, ', 'g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, ')
+        s = s.replace('import net.minecraft.client.renderer.RenderPipelines;\n', '')
+        s = s.replace('g.setTooltipForNextFrame(', 'g.renderTooltip(')
+    if v < (1, 21, 10) and '/forge-' in path:
+        s = s.replace('event.player()', 'event.player')
+    if v < (1, 21, 5):
+        s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected')
     if v < (1, 21):
         s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
         s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
@@ -42,4 +50,9 @@ for loader in ('neoforge', 'forge', 'fabric'):
             s = open(p, encoding='utf-8').read()
             s2 = fix(s, p)
             if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
+ROOT = os.path.join(T, '..', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass')
+if (1, 21) <= v < (1, 21, 5):
+    for loader in ('neoforge', 'forge', 'fabric'):
+        p = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass', 'anchor', 'AnchorSavedData.java')
+        if os.path.isfile(p): open(p, 'w').write(open(os.path.join(ROOT, 'anchor', 'AnchorSavedData.java')).read())
 print('adapted', mc)
