@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 8
       matrix:
         target: ${{ fromJSON(needs.plan.outputs.targets) }}
     steps:
@@ -48,7 +48,12 @@ jobs:
             grep -E "^Caused by|^\s+at dev\.joaopvilela" build.log | head -30; tail -40 build.log
             exit 1
           fi
-          ls targets/$TARGET/build/libs
+          # One notice per jar: its name and the Java version its classes need (52 = Java 8, 61 = 17, 65 = 21, 69 = 25).
+          for jar in targets/$TARGET/build/libs/*.jar; do
+            cls=$(unzip -Z1 "$jar" | grep -m1 '^dev/joaopvilela/endercompass/.*\.class$' || true)
+            major=$( [ -n "$cls" ] && unzip -p "$jar" "$cls" | od -An -j6 -N2 -tu1 | awk '{print $1*256+$2}' || echo none)
+            echo "::notice title=$TARGET::$(basename "$jar") class=$major"
+          done
       - uses: actions/upload-artifact@v4
         if: success()
         with:
