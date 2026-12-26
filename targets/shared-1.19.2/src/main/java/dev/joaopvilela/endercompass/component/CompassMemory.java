@@ -16,7 +16,7 @@ public record CompassMemory(int version, UUID stackId, List<AnchorData> anchors,
             Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("stack_id").forGetter(CompassMemory::stackId),
             AnchorData.CODEC.listOf().flatXmap(v -> v.size() <= 64
                     ? com.mojang.serialization.DataResult.success(List.copyOf(v))
-                    : com.mojang.serialization.DataResult.error(() -> "too many anchors"), com.mojang.serialization.DataResult::success)
+                    : com.mojang.serialization.DataResult.error("too many anchors"), com.mojang.serialization.DataResult::success)
                     .fieldOf("anchors").forGetter(CompassMemory::anchors),
             Codec.STRING.xmap(UUID::fromString, UUID::toString).optionalFieldOf("active")
                     .forGetter(CompassMemory::activeAnchor),

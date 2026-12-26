@@ -151,7 +151,7 @@ public final class CompassMenu extends AbstractContainerMenu {
         ModComponents.setMemory(stack(), memory().clearActive());
         ModComponents.track(stack(), death.get());
         sync(player);
-        player.displayClientMessage(net.minecraft.network.chat.dev.joaopvilela.endercompass.Compat.tr("message.endercompass.tracking_death"), true);
+        player.displayClientMessage(dev.joaopvilela.endercompass.Compat.tr("message.endercompass.tracking_death"), true);
         if (player instanceof ServerPlayer server) server.closeContainer();
         return true;
     }
@@ -163,7 +163,7 @@ public final class CompassMenu extends AbstractContainerMenu {
         sync(player);
         if (player instanceof ServerPlayer server)
             dev.joaopvilela.endercompass.network.ModPayloads.clearDeath(server);
-        player.displayClientMessage(net.minecraft.network.chat.dev.joaopvilela.endercompass.Compat.tr("message.endercompass.death_cleared"), true);
+        player.displayClientMessage(dev.joaopvilela.endercompass.Compat.tr("message.endercompass.death_cleared"), true);
         if (player instanceof ServerPlayer server) server.closeContainer();
         return true;
     }

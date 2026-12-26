@@ -51,7 +51,15 @@ def common(s):
     if old_registry:
         s = s.replace('import net.minecraft.core.registries.Registries;', 'import net.minecraft.core.Registry;')
         s = s.replace('Registries.DIMENSION', 'Registry.DIMENSION_REGISTRY')
+    if v < (1, 19, 4):
+        s = s.replace('player.damageSources().fall()', 'net.minecraft.world.damagesource.DamageSource.FALL')
+        s = s.replace('DataResult.error(() -> ', 'DataResult.error(')
+    if v < (1, 19):
+        s = re.sub(r'StringRepresentable\.fromEnum\((\w+)::values\)',
+                   r'StringRepresentable.fromEnum(\1::values, n -> java.util.Arrays.stream(\1.values()).filter(e -> e.getSerializedName().equals(n)).findFirst().orElse(null))', s)
     if old_text:
+        s = s.replace('net.minecraft.network.chat.Component.translatable(', 'Component.translatable(')
+        s = s.replace('net.minecraft.network.chat.Component.literal(', 'Component.literal(')
         s = s.replace('Component.translatable(', 'dev.joaopvilela.endercompass.Compat.tr(')
         s = s.replace('Component.literal(', 'dev.joaopvilela.endercompass.Compat.lit(')
     return s

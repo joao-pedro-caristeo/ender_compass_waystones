@@ -16,7 +16,7 @@ public record AnchorData(UUID id, Type type, ResourceLocation dimension, BlockPo
             ResourceLocation.CODEC.fieldOf("dimension").forGetter(AnchorData::dimension),
             BlockPos.CODEC.fieldOf("pos").forGetter(AnchorData::pos),
             Codec.STRING.flatXmap(s -> s.length() <= 128 ? com.mojang.serialization.DataResult.success(s)
-                    : com.mojang.serialization.DataResult.error(() -> "anchor name too long"), com.mojang.serialization.DataResult::success)
+                    : com.mojang.serialization.DataResult.error("anchor name too long"), com.mojang.serialization.DataResult::success)
                     .fieldOf("name").forGetter(AnchorData::name),
             Codec.INT.fieldOf("banner_color").forGetter(AnchorData::bannerColor),
             Codec.LONG.fieldOf("registered_at").forGetter(AnchorData::registeredAt),
@@ -25,11 +25,11 @@ public record AnchorData(UUID id, Type type, ResourceLocation dimension, BlockPo
     ).apply(i, AnchorData::new));
 
     public enum Type implements StringRepresentable { LODESTONE, RESPAWN_ANCHOR;
-        public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values);
+        public static final Codec<Type> CODEC = StringRepresentable.fromEnum(Type::values, n -> java.util.Arrays.stream(Type.values()).filter(e -> e.getSerializedName().equals(n)).findFirst().orElse(null));
         public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
     public enum Status implements StringRepresentable { VALID, NO_SIGNAL, UNLOADED, DIMENSION_UNAVAILABLE;
-        public static final Codec<Status> CODEC = StringRepresentable.fromEnum(Status::values);
+        public static final Codec<Status> CODEC = StringRepresentable.fromEnum(Status::values, n -> java.util.Arrays.stream(Status.values()).filter(e -> e.getSerializedName().equals(n)).findFirst().orElse(null));
         public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 }

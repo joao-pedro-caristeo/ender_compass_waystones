@@ -16,7 +16,7 @@ public record AnchorData(UUID id, Type type, ResourceLocation dimension, BlockPo
             ResourceLocation.CODEC.fieldOf("dimension").forGetter(AnchorData::dimension),
             BlockPos.CODEC.fieldOf("pos").forGetter(AnchorData::pos),
             Codec.STRING.flatXmap(s -> s.length() <= 128 ? com.mojang.serialization.DataResult.success(s)
-                    : com.mojang.serialization.DataResult.error(() -> "anchor name too long"), com.mojang.serialization.DataResult::success)
+                    : com.mojang.serialization.DataResult.error("anchor name too long"), com.mojang.serialization.DataResult::success)
                     .fieldOf("name").forGetter(AnchorData::name),
             Codec.INT.fieldOf("banner_color").forGetter(AnchorData::bannerColor),
             Codec.LONG.fieldOf("registered_at").forGetter(AnchorData::registeredAt),

@@ -81,7 +81,7 @@ public final class TeleportChannelService {
         ModComponents.setMemory(stack, consumed);
         stack.hurtAndBreak(wear, player, ignored -> {});
         var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
-        player.hurt(player.damageSources().fall(), 5.0f); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
+        player.hurt(net.minecraft.world.damagesource.DamageSource.FALL, 5.0f); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
         destination.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
     }
     private static void completeDeath(ServerPlayer player, ItemStack stack, GlobalPos death) {
@@ -95,7 +95,7 @@ public final class TeleportChannelService {
         stack.hurtAndBreak(wear, player, ignored -> {});
         var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
         dev.joaopvilela.endercompass.Compat.setDeath(player, java.util.Optional.empty()); ModComponents.clearTracker(stack); dev.joaopvilela.endercompass.network.ModPayloads.clearDeath(player);
-        player.hurt(player.damageSources().fall(), 5); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
+        player.hurt(net.minecraft.world.damagesource.DamageSource.FALL, 5); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
     }
     private static ItemStack find(ServerPlayer player, UUID id) {
         for (ItemStack s : player.getInventory().items) {
