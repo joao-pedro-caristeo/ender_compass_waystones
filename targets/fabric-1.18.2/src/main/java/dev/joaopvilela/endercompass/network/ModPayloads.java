@@ -10,7 +10,7 @@ public final class ModPayloads {
     public static void clearDeath(ServerPlayer player) { ServerPlayNetworking.send(player, CLEAR, PacketByteBufs.empty()); }
     public static void registerClient() {
         ClientPlayNetworking.registerGlobalReceiver(CLEAR, (client, handler, buffer, sender) -> client.execute(() -> {
-            if (client.player != null) client.player.setLastDeathLocation(Optional.empty());
+            if (client.player != null) dev.joaopvilela.endercompass.Compat.setDeath(client.player, Optional.empty());
         }));
     }
 }

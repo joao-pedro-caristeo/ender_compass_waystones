@@ -28,9 +28,7 @@ public final class EnderCompass {
         event.enqueueWork(() -> {
             setItemField(Items.COMPASS, "f_41370_", "maxStackSize", 1);
             setItemField(Items.COMPASS, "f_41371_", "maxDamage", ServerConfig.DEFAULT_COMPASS_DURABILITY);
-            setItemField(Items.RECOVERY_COMPASS, "f_41370_", "maxStackSize", 1);
-            if (Items.COMPASS.getMaxStackSize() != 1 || Items.COMPASS.getMaxDamage() != ServerConfig.DEFAULT_COMPASS_DURABILITY ||
-                Items.RECOVERY_COMPASS.getMaxStackSize() != 1) throw new IllegalStateException("Vanilla compass properties were not applied");
+            if (Items.COMPASS.getMaxStackSize() != 1 || Items.COMPASS.getMaxDamage() != ServerConfig.DEFAULT_COMPASS_DURABILITY) throw new IllegalStateException("Vanilla compass properties were not applied");
         });
     }
     // Forge's access transformer removes final on these vanilla fields. The helper

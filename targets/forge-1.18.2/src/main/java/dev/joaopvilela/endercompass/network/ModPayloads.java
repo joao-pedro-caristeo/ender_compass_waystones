@@ -22,7 +22,7 @@ public final class ModPayloads {
     private static final class ClientHandler {
         private static void clear() {
             var player = net.minecraft.client.Minecraft.getInstance().player;
-            if (player != null) player.setLastDeathLocation(Optional.empty());
+            if (player != null) dev.joaopvilela.endercompass.Compat.setDeath(player, Optional.empty());
         }
     }
 }

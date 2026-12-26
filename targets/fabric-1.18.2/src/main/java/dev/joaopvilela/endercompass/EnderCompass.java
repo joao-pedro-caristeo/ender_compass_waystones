@@ -22,7 +22,6 @@ public final class EnderCompass implements ModInitializer {
     @Override public void onInitialize() {
         ((ItemAccessor) Items.COMPASS).endercompass$setMaxStackSize(1);
         ((ItemAccessor) Items.COMPASS).endercompass$setMaxDamage(ServerConfig.DEFAULT_COMPASS_DURABILITY);
-        ((ItemAccessor) Items.RECOVERY_COMPASS).endercompass$setMaxStackSize(1);
         ModMenus.init();
         ServerLifecycleEvents.SERVER_STARTING.register(ServerConfig::load);
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(CompassService::tick));

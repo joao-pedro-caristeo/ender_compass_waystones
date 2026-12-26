@@ -6,6 +6,6 @@ import net.minecraftforge.network.NetworkHooks;
 import java.util.function.Consumer;
 public final class Platform {
     public static void openMenu(ServerPlayer player, MenuProvider provider, Consumer<FriendlyByteBuf> data) {
-        NetworkHooks.openScreen(player, provider, data);
+        NetworkHooks.openGui(player, provider, data);
     }
 }
