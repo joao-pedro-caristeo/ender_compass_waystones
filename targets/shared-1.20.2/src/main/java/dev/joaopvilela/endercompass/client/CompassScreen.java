@@ -241,9 +241,9 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         if (next != page) { page = next; rebuild(); lastSignature = signature(); }
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (!menu.management() && scrollY != 0) { turn(scrollY > 0 ? -1 : 1); return true; }
-        return super.mouseScrolled(mouseX, mouseY, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     // ---------------------------------------------------------------- drawing

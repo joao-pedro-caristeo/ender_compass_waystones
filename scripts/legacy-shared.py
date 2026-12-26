@@ -52,6 +52,8 @@ def common(s):
         s = s.replace('import net.minecraft.core.registries.Registries;', 'import net.minecraft.core.Registry;')
         s = s.replace('Registries.DIMENSION', 'Registry.DIMENSION_REGISTRY')
     if v >= (1, 20, 2):
+        s = s.replace('public boolean mouseScrolled(double mouseX, double mouseY, double scrollY)', 'public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)')
+        s = s.replace('super.mouseScrolled(mouseX, mouseY, scrollY)', 'super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)')
         s = re.sub(r'computeIfAbsent\((\w+)::load, (\w+)::new, ', r'computeIfAbsent(new SavedData.Factory<>(\2::new, \1::load, null), ', s)
         s = s.replace('renderBackground(g);', 'renderBackground(g, mouseX, mouseY, partial);')
     if v < (1, 19, 4):
@@ -232,7 +234,46 @@ def loader(path, s):
         s = s.replace('event.getLevel()', 'event.getWorld()')
         s = s.replace('LivingDamageEvent event) {\n        if (event.getAmount() > 0 && event.getEntity()', 'LivingDamageEvent event) {\n        if (event.getAmount() > 0 && event.getEntityLiving()')
         if 'class CompassEvents' in s: s = s.replace('event.getEntity()', 'event.getPlayer()')
+    if v >= (1, 20, 2) and '/forge-' in path:
+        if path.endswith('Platform.java'):
+            s = re.sub(r'NetworkHooks\.openScreen\(player, provider, data\)', 'player.openMenu(provider, data)', s)
+            s = s.replace('import net.minecraftforge.network.NetworkHooks;\n', '')
+        if path.endswith('ModPayloads.java'):
+            s = FORGE_PAYLOADS
     return s
+
+FORGE_PAYLOADS = '''package dev.joaopvilela.endercompass.network;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.network.ChannelBuilder;
+import net.minecraftforge.network.NetworkDirection;
+import net.minecraftforge.network.PacketDistributor;
+import net.minecraftforge.network.SimpleChannel;
+
+import java.util.Optional;
+
+public final class ModPayloads {
+    private record ClearDeath() {}
+    private static final SimpleChannel CHANNEL =
+            ChannelBuilder.named(new ResourceLocation("endercompass", "main")).networkProtocolVersion(1).simpleChannel();
+
+    public static void register() {
+        CHANNEL.messageBuilder(ClearDeath.class, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder((message, buf) -> {})
+                .decoder(buf -> new ClearDeath())
+                .consumerMainThread((message, context) -> ClientHandler.clear()).add();
+    }
+    public static void clearDeath(ServerPlayer player) { CHANNEL.send(new ClearDeath(), PacketDistributor.PLAYER.with(player)); }
+    private static final class ClientHandler {
+        private static void clear() {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            if (player != null) player.setLastDeathLocation(Optional.empty());
+        }
+    }
+    private ModPayloads() {}
+}
+'''
 
 for loader_name in ('forge', 'fabric', 'neoforge'):
     base = os.path.join(root, f'{loader_name}-{mc}', 'src', 'main', 'java')
