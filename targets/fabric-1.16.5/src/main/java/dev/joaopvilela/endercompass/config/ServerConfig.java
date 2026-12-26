@@ -30,7 +30,7 @@ public final class ServerConfig {
         } catch (IOException error) {
             MAX_ANCHORS.value = 8;
             BANNER_RADIUS.value = 2;
-            org.slf4j.LoggerFactory.getLogger("Ender Compass").warn("Could not load server configuration", error);
+            org.apache.logging.log4j.LogManager.getLogger("Ender Compass").warn("Could not load server configuration", error);
         }
     }
     private static int value(Properties config, String key, int def, int min, int max) {

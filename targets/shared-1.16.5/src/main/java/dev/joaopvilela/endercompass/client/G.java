@@ -26,7 +26,7 @@ final class G {
     void drawCenteredString(Font font, String text, int x, int y, int color) { GuiComponent.drawCenteredString(pose, font, text, x, y, color); }
     void renderFakeItem(ItemStack stack, int x, int y) { Minecraft.getInstance().getItemRenderer().renderGuiItem(stack, x, y); }
     void renderItemDecorations(Font font, ItemStack stack, int x, int y, String text) { Minecraft.getInstance().getItemRenderer().renderGuiItemDecorations(font, stack, x, y, text); }
-    void setColor(float r, float g, float b, float a) { RenderSystem.setShaderColor(r, g, b, a); }
+    void setColor(float r, float g, float b, float a) { RenderSystem.color4f(r, g, b, a); }
     void renderComponentTooltip(Font font, List<Component> lines, int x, int y) { screen.renderComponentTooltip(pose, lines, x, y); }
 
     static Button button(Screen screen, Component label, Button.OnPress press, int x, int y, int w, int h, Component tooltip) {

@@ -80,7 +80,7 @@ public final class TeleportChannelService {
         if (chargesAfter >= 0) consumed = consumed.withKnownCharges(anchor.id(), chargesAfter);
         ModComponents.setMemory(stack, consumed);
         stack.hurtAndBreak(wear, player, ignored -> {});
-        var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
+        var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.yRot, player.xRot);
         player.hurt(net.minecraft.world.damagesource.DamageSource.FALL, 5.0f); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
         destination.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
     }
@@ -93,7 +93,7 @@ public final class TeleportChannelService {
         var safe = SafeArrivalService.find(destination, death.pos(), 4); if (safe.isEmpty()) { fail(player, "message.endercompass.unsafe"); return; }
         ModComponents.setMemory(stack, memory.withFuel(memory.pearls() - 1, memory.chorus() - (cross ? 8 : 0)));
         stack.hurtAndBreak(wear, player, ignored -> {});
-        var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
+        var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.yRot, player.xRot);
         dev.joaopvilela.endercompass.Compat.setDeath(player, java.util.Optional.empty()); ModComponents.clearTracker(stack); dev.joaopvilela.endercompass.network.ModPayloads.clearDeath(player);
         player.hurt(net.minecraft.world.damagesource.DamageSource.FALL, 5); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
     }

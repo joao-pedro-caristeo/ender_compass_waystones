@@ -22,7 +22,7 @@ public final class ModComponents {
 
     public static CompassMemory memory(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains(MEMORY, Tag.TAG_COMPOUND)) return null;
+        if (tag == null || !tag.contains(MEMORY, 10)) return null;
         if (!(stack.getItem() == Items.COMPASS) && !(stack.getItem() == Items.AIR)) return null;
         try {
             return CompassMemory.CODEC.parse(NbtOps.INSTANCE, tag.getCompound(MEMORY)).result().orElse(null);
@@ -38,7 +38,7 @@ public final class ModComponents {
 
     public static ItemStack echo(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        ItemStack item = tag != null && tag.contains(ECHO, Tag.TAG_COMPOUND) ? ItemStack.of(tag.getCompound(ECHO)) : ItemStack.EMPTY;
+        ItemStack item = tag != null && tag.contains(ECHO, 10) ? ItemStack.of(tag.getCompound(ECHO)) : ItemStack.EMPTY;
         return (item.getItem() == Items.AIR) ? dev.joaopvilela.endercompass.Compat.one(item) : ItemStack.EMPTY;
     }
 
@@ -53,7 +53,7 @@ public final class ModComponents {
     /** Preserve vanilla compass needle behavior through the standard lodestone NBT tags. */
     public static Optional<GlobalPos> target(ItemStack stack) {
         CompoundTag tag = stack.getTag();
-        if (tag == null || !tag.contains("LodestonePos", Tag.TAG_COMPOUND) || !tag.contains("LodestoneDimension", Tag.TAG_STRING))
+        if (tag == null || !tag.contains("LodestonePos", 10) || !tag.contains("LodestoneDimension", 8))
             return Optional.empty();
         ResourceLocation dimension = ResourceLocation.tryParse(tag.getString("LodestoneDimension"));
         return dimension == null ? Optional.empty() : Optional.of(GlobalPos.of(

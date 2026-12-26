@@ -79,6 +79,15 @@ def common(s):
             s = s.replace(f'private static {cls} load(CompoundTag tag)', f'private static {cls} read(CompoundTag tag)')
             s = s.replace(f'{cls} data = new {cls}();', f'{cls} data = new {cls}();')
         s = s.replace('RenderSystem.setShaderColor(', 'RenderSystem.color4f(')
+        s = s.replace('@Override public void clicked(int slot, int button, net.minecraft.world.inventory.ClickType type, Player player) {\n        if (!management || !stillValid(player) || (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot)) return;\n        super.clicked(slot, button, type, player);\n        saveInternal();\n    }',
+                      '@Override public ItemStack clicked(int slot, int button, net.minecraft.world.inventory.ClickType type, Player player) {\n        if (!management || !stillValid(player) || (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot)) return ItemStack.EMPTY;\n        ItemStack result = super.clicked(slot, button, type, player);\n        saveInternal();\n        return result;\n    }')
+        s = s.replace('Tag.TAG_COMPOUND', '10').replace('Tag.TAG_STRING', '8')
+        s = re.sub(r'new ClientboundContainerSetSlotPacket\(\s*ClientboundContainerSetSlotPacket\.PLAYER_INVENTORY, 0, ', 'new ClientboundContainerSetSlotPacket(-2, ', s)
+        s = s.replace('b.getBaseColor()', 'b.getBaseColor(b::getBlockState)')
+        s = s.replace('player.getYRot()', 'player.yRot').replace('player.getXRot()', 'player.xRot')
+        s = s.replace(' && !body.is(Blocks.POWDER_SNOW)', '')
+        s = s.replace('@Override protected void containerTick() {', '@Override public void tick() {').replace('super.containerTick();', 'super.tick();')
+        s = s.replace('org.slf4j.LoggerFactory.getLogger(', 'org.apache.logging.log4j.LogManager.getLogger(')
     if old_text:
         s = s.replace('net.minecraft.network.chat.Component.translatable(', 'Component.translatable(')
         s = s.replace('net.minecraft.network.chat.Component.literal(', 'Component.literal(')
@@ -153,7 +162,7 @@ final class G {{
     void drawCenteredString(Font font, String text, int x, int y, int color) {{ GuiComponent.drawCenteredString(pose, font, text, x, y, color); }}
     void renderFakeItem(ItemStack stack, int x, int y) {{ {item}; }}
     void renderItemDecorations(Font font, ItemStack stack, int x, int y, String text) {{ {deco}; }}
-    void setColor(float r, float g, float b, float a) {{ RenderSystem.setShaderColor(r, g, b, a); }}
+    void setColor(float r, float g, float b, float a) {{ RenderSystem.{'color4f' if v < (1, 17) else 'setShaderColor'}(r, g, b, a); }}
     void renderComponentTooltip(Font font, List<Component> lines, int x, int y) {{ screen.renderComponentTooltip(pose, lines, x, y); }}
 
     static Button button(Screen screen, Component label, Button.OnPress press, int x, int y, int w, int h, Component tooltip) {{

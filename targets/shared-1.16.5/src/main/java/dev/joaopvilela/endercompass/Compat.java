@@ -52,7 +52,7 @@ public final class Compat extends SavedData {
 
     private static Compat read(CompoundTag tag) {
         Compat data = new Compat();
-        for (Tag value : tag.getList("deaths", Tag.TAG_COMPOUND)) {
+        for (Tag value : tag.getList("deaths", 10)) {
             CompoundTag row = (CompoundTag) value;
             data.deaths.put(row.getUUID("id"), GlobalPos.of(ResourceKey.create(net.minecraft.core.Registry.DIMENSION_REGISTRY, new ResourceLocation(row.getString("dim"))),
                     net.minecraft.core.BlockPos.of(row.getLong("pos"))));

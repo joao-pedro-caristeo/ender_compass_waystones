@@ -23,7 +23,7 @@ public final class SafeArrivalService {
         var head = level.getBlockState(feet.above());
         if (!floor.isCollisionShapeFullBlock(level, feet.below()) || !body.getCollisionShape(level, feet).isEmpty() || !head.getCollisionShape(level, feet.above()).isEmpty()) return false;
         return !floor.is(Blocks.MAGMA_BLOCK) && !floor.is(Blocks.CACTUS) && !floor.is(Blocks.FIRE)
-                && !body.is(Blocks.LAVA) && !body.is(Blocks.POWDER_SNOW) && !body.is(BlockTags.FIRE);
+                && !body.is(Blocks.LAVA) && !body.is(BlockTags.FIRE);
     }
     private SafeArrivalService() {}
 }

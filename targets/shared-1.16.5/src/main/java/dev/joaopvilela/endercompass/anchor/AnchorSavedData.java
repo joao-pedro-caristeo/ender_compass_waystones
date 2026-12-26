@@ -27,7 +27,7 @@ public final class AnchorSavedData extends SavedData {
     public void remove(BlockPos pos) { if (identities.remove(pos) != null) setDirty(); }
     private static AnchorSavedData read(CompoundTag tag) {
         AnchorSavedData data = new AnchorSavedData();
-        ListTag list = tag.getList("anchors", Tag.TAG_COMPOUND);
+        ListTag list = tag.getList("anchors", 10);
         for (Tag value : list) {
             CompoundTag row = (CompoundTag) value;
             data.identities.put(BlockPos.of(row.getLong("pos")), row.getUUID("id"));

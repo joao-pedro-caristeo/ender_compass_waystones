@@ -186,10 +186,11 @@ public final class CompassMenu extends AbstractContainerMenu {
         if (original.isEmpty()) slot.set(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player, original); saveInternal(); return result;
     }
-    @Override public void clicked(int slot, int button, net.minecraft.world.inventory.ClickType type, Player player) {
-        if (!management || !stillValid(player) || (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot)) return;
-        super.clicked(slot, button, type, player);
+    @Override public ItemStack clicked(int slot, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        if (!management || !stillValid(player) || (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot)) return ItemStack.EMPTY;
+        ItemStack result = super.clicked(slot, button, type, player);
         saveInternal();
+        return result;
     }
     @Override public void removed(Player player) { saveInternal(); super.removed(player); }
 }

@@ -102,8 +102,7 @@ public final class CompassService {
         ItemStack stack = player.inventory.getItem(slot);
         if (!compatible(stack) || ModComponents.memory(stack) == null) return;
         refreshAnchors(player, stack);
-        player.connection.send(new ClientboundContainerSetSlotPacket(
-                ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, stack));
+        player.connection.send(new ClientboundContainerSetSlotPacket(-2, slot, stack));
         Platform.openMenu(player, new SimpleMenuProvider((id, inventory, ignored) -> new CompassMenu(id, inventory, slot, management),
                 dev.joaopvilela.endercompass.Compat.tr("gui.endercompass.title")), buffer -> {
             buffer.writeVarInt(slot);
@@ -173,7 +172,7 @@ public final class CompassService {
         String name = b.getName().getString();
         if (name.length() > 128) name = name.substring(0, 128);
         AnchorData anchor = new AnchorData(id, respawn ? AnchorData.Type.RESPAWN_ANCHOR : AnchorData.Type.LODESTONE,
-                level.dimension().location(), pos.immutable(), name, b.getBaseColor().getId(),
+                level.dimension().location(), pos.immutable(), name, b.getBaseColor(b::getBlockState).getId(),
                 level.getGameTime(), AnchorData.Status.VALID, respawn ? state.getValue(RespawnAnchorBlock.CHARGE) : -1);
         ModComponents.setMemory(stack, before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
         if (!known) {

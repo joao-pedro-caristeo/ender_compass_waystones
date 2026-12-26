@@ -160,8 +160,8 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         lastSignature = signature();
     }
 
-    @Override protected void containerTick() {
-        super.containerTick();
+    @Override public void tick() {
+        super.tick();
         String current = signature();
         if (!current.equals(lastSignature)) {
             page = Math.min(page, pages() - 1);
