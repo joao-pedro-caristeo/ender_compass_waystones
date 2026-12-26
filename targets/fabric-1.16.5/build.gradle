@@ -19,7 +19,7 @@ dependencies {
 }
 loom { runs { client { runDir 'run-client' }; server { runDir 'run-server' } } }
 tasks.withType(JavaCompile).configureEach { options.release = 16 }
-// Minecraft 1.16.5 ships with Java 8: the jar is compiled for Java 16 and then downgraded.
-tasks.named('downgradeJar') { inputFile = tasks.named('remapJar').flatMap { it.archiveFile }; archiveClassifier = 'downgraded' }
-tasks.named('shadeDowngradedApi') { archiveClassifier = 'java8' }
-tasks.named('build') { dependsOn 'shadeDowngradedApi' }
+// Minecraft 1.16.5 ships with Java 8: the classes are compiled for Java 16, downgraded, then remapped.
+tasks.named('downgradeJar') { archiveClassifier = 'downgraded-dev' }
+tasks.named('shadeDowngradedApi') { archiveClassifier = 'java8-dev' }
+tasks.named('remapJar') { inputFile = tasks.named('shadeDowngradedApi').flatMap { it.archiveFile }; dependsOn 'shadeDowngradedApi' }
