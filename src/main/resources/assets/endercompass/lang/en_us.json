@@ -56,4 +56,6 @@
   ,"gui.endercompass.need_chorus": "Needs 8 Chorus Fruit (%s/8)"
   ,"gui.endercompass.slot_limit": "Holds up to %s"
   ,"status.endercompass.dimension_unavailable": "Dimension unavailable"
+  ,"message.endercompass.banner_name_required": "Name the Banner on an Anvil first"
+  ,"message.endercompass.banner_hint": "Shift + right-click a named Banner with the Compass"
 }

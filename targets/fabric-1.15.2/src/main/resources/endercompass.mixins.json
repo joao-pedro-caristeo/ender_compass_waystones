@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.joaopvilela.endercompass.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": ["ItemAccessor", "ServerPlayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

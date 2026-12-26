@@ -56,4 +56,6 @@
   ,"gui.endercompass.need_chorus": "Precisa de 8 Frutas do Coro (%s/8)"
   ,"gui.endercompass.slot_limit": "Guarda até %s"
   ,"status.endercompass.dimension_unavailable": "Dimensão indisponível"
+  ,"message.endercompass.banner_name_required": "Dê um nome ao Banner na Bigorna primeiro"
+  ,"message.endercompass.banner_hint": "Shift + clique direito num Banner com nome usando a Bússola"
 }
