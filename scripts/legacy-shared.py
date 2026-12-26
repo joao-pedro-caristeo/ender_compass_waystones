@@ -51,6 +51,9 @@ def common(s):
     if old_registry:
         s = s.replace('import net.minecraft.core.registries.Registries;', 'import net.minecraft.core.Registry;')
         s = s.replace('Registries.DIMENSION', 'Registry.DIMENSION_REGISTRY')
+    if v >= (1, 20, 2):
+        s = re.sub(r'computeIfAbsent\((\w+)::load, (\w+)::new, ', r'computeIfAbsent(new SavedData.Factory<>(\2::new, \1::load, null), ', s)
+        s = s.replace('renderBackground(g);', 'renderBackground(g, mouseX, mouseY, partial);')
     if v < (1, 19, 4):
         s = s.replace('player.damageSources().fall()', 'net.minecraft.world.damagesource.DamageSource.FALL')
         s = s.replace('DataResult.error(() -> ', 'DataResult.error(')
@@ -89,7 +92,8 @@ def screen(s):
     return s
 
 
-rewrite(os.path.join(pkg, 'client', 'CompassScreen.java'), screen)
+modern = v >= (1, 20)
+if not modern: rewrite(os.path.join(pkg, 'client', 'CompassScreen.java'), screen)
 
 item = ('Minecraft.getInstance().getItemRenderer().renderGuiItem(pose, stack, x, y)' if pose_items
         else 'Minecraft.getInstance().getItemRenderer().renderGuiItem(stack, x, y)')
@@ -138,7 +142,8 @@ final class G {{
     }}
 }}
 '''
-with open(os.path.join(pkg, 'client', 'G.java'), 'w', encoding='utf-8') as f: f.write(g)
+if not modern:
+    with open(os.path.join(pkg, 'client', 'G.java'), 'w', encoding='utf-8') as f: f.write(g)
 
 text = ('    public static MutableComponent tr(String key, Object... args) { return new TranslatableComponent(key, args); }\n'
         '    public static MutableComponent lit(String text) { return new TextComponent(text); }\n') if old_text else ''
@@ -209,7 +214,7 @@ public final class Compat extends SavedData {{
     }}
 }}
 """
-with open(os.path.join(pkg, 'Compat.java'), 'w', encoding='utf-8') as f: f.write(compat)
+with open(os.path.join(pkg, 'Compat.java'), 'w', encoding='utf-8') as f: f.write(common(compat))
 
 # Per-loader sources of this version are copies; patch them in place.
 forge_old_events = v < (1, 19)
