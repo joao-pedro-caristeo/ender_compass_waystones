@@ -13,7 +13,6 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Items;
 
@@ -43,8 +42,7 @@ public final class EnderCompass implements ModInitializer {
             context.getTaskQueue().execute(() -> { if (context.getPlayer() instanceof ServerPlayer) Core.button((ServerPlayer) context.getPlayer(), id); });
         });
         ServerTickCallback.EVENT.register(server -> { for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) Core.tick(p); });
-        UseItemCallback.EVENT.register((player, level, hand) -> Core.use(player, hand)
-                ? new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand)) : new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand)));
+        UseItemCallback.EVENT.register((player, level, hand) -> Core.use(player, hand) ? InteractionResult.SUCCESS : InteractionResult.PASS);
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> Core.useOnBlock(player, hand, hit.getBlockPos()) ? InteractionResult.SUCCESS : InteractionResult.PASS);
     }
 }
