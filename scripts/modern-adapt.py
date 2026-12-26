@@ -57,7 +57,10 @@ def fix(s, path):
     return s
 
 
+# Targets that shipped before the port are never rewritten.
+RELEASED = {'fabric-1.21.1', 'neoforge-1.21.11', 'forge-1.21.11', 'fabric-1.21.11'}
 for loader in ('neoforge', 'forge', 'fabric'):
+    if f'{loader}-{mc}' in RELEASED: continue
     base = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java')
     for d, _, files in os.walk(base):
         for n in files:
@@ -69,6 +72,7 @@ for loader in ('neoforge', 'forge', 'fabric'):
 ROOT = os.path.join(T, '..', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass')
 if v < (1, 21, 5):
     for loader in ('neoforge', 'forge', 'fabric'):
+        if f'{loader}-{mc}' in RELEASED: continue
         p = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass', 'anchor', 'AnchorSavedData.java')
         if os.path.isfile(p): open(p, 'w').write(open(os.path.join(ROOT, 'anchor', 'AnchorSavedData.java')).read().replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)'))
 print('adapted', mc)

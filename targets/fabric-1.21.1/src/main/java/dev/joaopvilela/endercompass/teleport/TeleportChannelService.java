@@ -35,7 +35,7 @@ public final class TeleportChannelService {
         boolean cross = !anchor.dimension().equals(player.level().dimension().location());
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
-        if (player.getCooldowns().isOnCooldown(stack.getItem().getItem())) return fail(player, "message.endercompass.cooldown");
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) return fail(player, "message.endercompass.cooldown");
         ACTIVE.put(player.getUUID(), new Session(stackId, player.level().dimension(), player.getX(), player.getY(), player.getZ(), player.level().getGameTime() + (cross ? 100 : 60), anchor.id(), null));
         player.closeContainer(); player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
     }
@@ -46,7 +46,7 @@ public final class TeleportChannelService {
         boolean cross = death.dimension() != player.level().dimension();
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
-        if (player.getCooldowns().isOnCooldown(stack.getItem().getItem())) return fail(player, "message.endercompass.cooldown");
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) return fail(player, "message.endercompass.cooldown");
         ACTIVE.put(player.getUUID(), new Session(stackId, player.level().dimension(), player.getX(), player.getY(), player.getZ(), player.level().getGameTime() + (cross ? 100 : 60), null, death));
         player.closeContainer(); player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
     }
@@ -59,7 +59,7 @@ public final class TeleportChannelService {
         if (player.level().getGameTime() >= session.finish()) { ACTIVE.remove(player.getUUID()); complete(player, stack, session); }
     }
     private static void complete(ServerPlayer player, ItemStack stack, Session session) {
-        if (player.getCooldowns().isOnCooldown(stack.getItem().getItem())) { fail(player, "message.endercompass.cooldown"); return; }
+        if (player.getCooldowns().isOnCooldown(stack.getItem())) { fail(player, "message.endercompass.cooldown"); return; }
         if (session.deathTarget() != null) { completeDeath(player, stack, session.deathTarget()); return; }
         CompassMemory memory = stack.get(ModComponents.MEMORY.get()); if (memory == null || memory.activeAnchor().filter(session.anchorId()::equals).isEmpty()) return;
         AnchorData anchor = memory.anchors().stream().filter(a -> a.id().equals(session.anchorId())).findFirst().orElse(null); if (anchor == null) return;
@@ -77,7 +77,7 @@ public final class TeleportChannelService {
         CompassMemory consumed = memory.withFuel(memory.pearls() - 1, memory.chorus() - (cross ? 8 : 0));
         if (chargesAfter >= 0) consumed = consumed.withKnownCharges(anchor.id(), chargesAfter);
         stack.set(ModComponents.MEMORY.get(), consumed);
-        stack.hurtAndBreak(wear, player.serverLevel(), player, ignored -> {});
+        stack.hurtAndBreak(wear, (ServerLevel) player.level(), player, ignored -> {});
         var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
         player.hurt(player.damageSources().fall(), 5.0f); player.getCooldowns().addCooldown(stack.getItem(), cross ? 600 : 200);
         destination.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
@@ -91,7 +91,7 @@ public final class TeleportChannelService {
         if (memory.pearls() < 1 || cross && memory.chorus() < 8 || stack.getMaxDamage() - stack.getDamageValue() < wear) return;
         var safe = SafeArrivalService.find(destination, death.get().pos(), 4); if (safe.isEmpty()) { fail(player, "message.endercompass.unsafe"); return; }
         stack.set(ModComponents.MEMORY.get(), memory.withFuel(memory.pearls() - 1, memory.chorus() - (cross ? 8 : 0)));
-        stack.hurtAndBreak(wear, player.serverLevel(), player, ignored -> {});
+        stack.hurtAndBreak(wear, (ServerLevel) player.level(), player, ignored -> {});
         var pos = safe.get(); player.teleportTo(destination, pos.getX() + .5, pos.getY(), pos.getZ() + .5, player.getYRot(), player.getXRot());
         player.setLastDeathLocation(java.util.Optional.empty()); stack.remove(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
         net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new dev.joaopvilela.endercompass.network.ClearDeathLocationPayload());
