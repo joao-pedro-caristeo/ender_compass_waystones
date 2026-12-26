@@ -47,8 +47,8 @@ public final class CompassEvents {
     }
 
     public void playerTick(PlayerTickEvent.Post event) {
-        dev.joaopvilela.endercompass.teleport.TeleportChannelService.tick(event.player());
-        if (!(event.player() instanceof net.minecraft.server.level.ServerPlayer player) || player.getLastDeathLocation().isEmpty()) return;
+        dev.joaopvilela.endercompass.teleport.TeleportChannelService.tick(event.player);
+        if (!(event.player instanceof net.minecraft.server.level.ServerPlayer player) || player.getLastDeathLocation().isEmpty()) return;
         var death = player.getLastDeathLocation().get();
         if (death.dimension() != player.level().dimension() || player.blockPosition().distSqr(death.pos()) > 9) return;
         boolean trackingDeath = false;

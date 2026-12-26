@@ -51,8 +51,9 @@ public final class CompassEvents {
                 AnchorSavedData.get(server).remove(pos);
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> server.getPlayerList().getPlayers().forEach(CompassEvents::playerTick));
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, damage, blocked) -> {
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, damage) -> {
             if (damage > 0 && entity instanceof Player player) dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player);
+            return true;
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(handler.player));
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player));

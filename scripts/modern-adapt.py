@@ -37,7 +37,9 @@ def fix(s, path):
         s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
         s = re.sub(r'hurtAndBreak\(([^,]+), [^,]+, ((?:\([\w.]+\) )?[\w.()]+), ignored -> \{\}\)', r'hurtAndBreak(\1, (\2).getRandom(), \2, () -> {})', s)
         s = s.replace('DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ', 'DeferredRegister.createDataComponents(')
-        s = s.replace('LivingDamageEvent.Post event', 'LivingDamageEvent event')
+        s = s.replace('ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, damage, blocked) -> {\n            if (damage > 0 && entity instanceof Player player) dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player);\n        });',
+                      'ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, damage) -> {\n            if (damage > 0 && entity instanceof Player player) dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player);\n            return true;\n        });')
+        s = s.replace('LivingDamageEvent.Post event', 'LivingDamageEvent event').replace('event.getNewDamage()', 'event.getAmount()')
     return s
 
 
@@ -54,5 +56,5 @@ ROOT = os.path.join(T, '..', 'src', 'main', 'java', 'dev', 'joaopvilela', 'ender
 if (1, 21) <= v < (1, 21, 5):
     for loader in ('neoforge', 'forge', 'fabric'):
         p = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass', 'anchor', 'AnchorSavedData.java')
-        if os.path.isfile(p): open(p, 'w').write(open(os.path.join(ROOT, 'anchor', 'AnchorSavedData.java')).read())
+        if os.path.isfile(p): open(p, 'w').write(open(os.path.join(ROOT, 'anchor', 'AnchorSavedData.java')).read().replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)'))
 print('adapted', mc)

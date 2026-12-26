@@ -58,7 +58,7 @@ public final class CompassEvents {
         }
     }
     @SubscribeEvent public void damaged(LivingDamageEvent event) {
-        if (event.getNewDamage() > 0 && event.getEntity() instanceof net.minecraft.world.entity.player.Player player)
+        if (event.getAmount() > 0 && event.getEntity() instanceof net.minecraft.world.entity.player.Player player)
             dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player);
     }
     @SubscribeEvent public void logout(PlayerEvent.PlayerLoggedOutEvent event) { dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(event.getEntity()); }
