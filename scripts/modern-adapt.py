@@ -41,7 +41,7 @@ def fix(s, path):
         s = s.replace('import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;\n', '')
         s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected').replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)')
     if v < (1, 21, 2):
-        s = re.sub(r'isOnCooldown\((\w+(?:\.\w+\(\))?)\)', r'isOnCooldown(\1.getItem())', s)
+        s = re.sub(r'isOnCooldown\((?!\w+\.getItem\(\)\))(\w+(?:\.\w+\(\))?)\)', r'isOnCooldown(\1.getItem())', s)
         s = s.replace('player.getCooldowns().getCooldownGroup(stack)', 'stack.getItem()')
         s = s.replace('java.util.Set.of(), player.getYRot(), player.getXRot(), false)', 'java.util.Set.of(), player.getYRot(), player.getXRot())')
         s = re.sub(r'hurtServer\([^,]+, ', 'hurt(', s)
