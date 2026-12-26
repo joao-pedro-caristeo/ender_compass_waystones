@@ -33,7 +33,6 @@ import java.util.UUID;
 import java.util.ArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 
 /** Server-owned bootstrap and contextual feedback for compatible vanilla stacks. */
 public final class CompassEvents {
@@ -92,7 +91,7 @@ public final class CompassEvents {
     public static void openCompass(net.minecraft.server.level.ServerPlayer player, int slot, boolean management) {
         ItemStack stack = player.getInventory().getItem(slot);
         refreshAnchors(player, stack);
-        player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, stack));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, stack));
         player.openMenu(new ExtendedScreenHandlerFactory<CompassMenu.Opening>() {
             public Component getDisplayName() { return Component.translatable("gui.endercompass.title"); }
             public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, Player ignored) { return new CompassMenu(id, inventory, slot, management); }

@@ -90,7 +90,7 @@ public final class TeleportChannelService {
         if (chargesAfter >= 0) consumed = consumed.withKnownCharges(anchor.id(), chargesAfter);
         stack.set(ModComponents.MEMORY.get(), consumed);
         var cooldown = player.getCooldowns().getCooldownGroup(stack);
-        stack.hurtAndBreak(wear, player.level(), player, ignored -> {});
+        stack.hurtAndBreak(wear, player.serverLevel(), player, ignored -> {});
         player.hurtServer(player.serverLevel(), player.damageSources().fall(), 5.0f); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);
         destination.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
     }
@@ -107,7 +107,7 @@ public final class TeleportChannelService {
                 java.util.Set.of(), player.getYRot(), player.getXRot(), false)) return;
         stack.set(ModComponents.MEMORY.get(), memory.withFuel(memory.pearls() - 1, memory.chorus() - (cross ? 8 : 0)));
         var cooldown = player.getCooldowns().getCooldownGroup(stack);
-        stack.hurtAndBreak(wear, player.level(), player, ignored -> {});
+        stack.hurtAndBreak(wear, player.serverLevel(), player, ignored -> {});
         player.setLastDeathLocation(java.util.Optional.empty()); stack.remove(DataComponents.LODESTONE_TRACKER);
         ModPayloads.clearDeath(player);
         player.hurtServer(player.serverLevel(), player.damageSources().fall(), 5); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);

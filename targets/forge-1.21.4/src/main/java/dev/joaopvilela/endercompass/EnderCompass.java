@@ -18,9 +18,9 @@ public final class EnderCompass {
     public static final String MOD_ID = "endercompass";
 
     public EnderCompass(FMLJavaModLoadingContext context) {
-        ModComponents.REGISTER.register(context.getModBusGroup());
-        ModMenus.REGISTER.register(context.getModBusGroup());
-        GatherComponentsEvent.Item.BUS.addListener(EnderCompass::modifyVanillaCompasses);
+        ModComponents.REGISTER.register(context.getModEventBus());
+        ModMenus.REGISTER.register(context.getModEventBus());
+        context.getModEventBus().addListener(EnderCompass::modifyVanillaCompasses);
         context.registerConfig(ModConfig.Type.SERVER, ServerConfig.SPEC);
         CompassEvents.register();
         ModPayloads.register();

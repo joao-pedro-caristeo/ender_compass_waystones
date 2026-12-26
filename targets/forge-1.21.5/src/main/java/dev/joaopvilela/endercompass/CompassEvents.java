@@ -36,14 +36,14 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 public final class CompassEvents {
     public static void register() {
         CompassEvents events = new CompassEvents();
-        PlayerTickEvent.Post.BUS.addListener(events::playerTick);
-        LivingDamageEvent.BUS.addListener(events::damaged);
-        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(events::logout);
-        PlayerEvent.PlayerChangedDimensionEvent.BUS.addListener(events::changedDimension);
-        PlayerInteractEvent.RightClickItem.BUS.addListener(events::use);
-        PlayerInteractEvent.RightClickBlock.BUS.addListener(events::registerAnchor);
-        BlockEvent.BreakEvent.BUS.addListener(events::breakAnchor);
-        ItemTooltipEvent.BUS.addListener(events::tooltip);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::playerTick);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::damaged);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::logout);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::changedDimension);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::use);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::registerAnchor);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::breakAnchor);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::tooltip);
     }
 
     public void playerTick(PlayerTickEvent.Post event) {

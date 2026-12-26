@@ -7,7 +7,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 public final class ClientEvents {
     public static void register(FMLJavaModLoadingContext context) {
-        FMLClientSetupEvent.getBus(context.getModBusGroup()).addListener(event ->
+        context.getModEventBus().addListener((FMLClientSetupEvent event) ->
                 event.enqueueWork(() -> MenuScreens.register(ModMenus.COMPASS.get(), CompassScreen::new)));
     }
 

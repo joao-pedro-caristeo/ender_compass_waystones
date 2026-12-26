@@ -30,7 +30,15 @@ def fix(s, path):
         s = s.replace('g.setTooltipForNextFrame(', 'g.renderTooltip(')
     if v < (1, 21, 10) and '/forge-' in path:
         s = s.replace('event.player()', 'event.player')
+    if v < (1, 21, 6) and '/forge-' in path:
+        s = s.replace('context.getModBusGroup()', 'context.getModEventBus()')
+        s = s.replace('GatherComponentsEvent.Item.BUS.addListener(', 'context.getModEventBus().addListener(')
+        s = re.sub(r'\b[\w.]+\.BUS\.addListener\(', 'net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(', s)
+        s = s.replace('FMLClientSetupEvent.getBus(context.getModEventBus()).addListener(event ->', 'context.getModEventBus().addListener((FMLClientSetupEvent event) ->')
+        s = s.replace('hurtAndBreak(wear, player.level(),', 'hurtAndBreak(wear, player.serverLevel(),')
     if v < (1, 21, 5):
+        s = s.replace('new ClientboundSetPlayerInventoryPacket(slot, stack)', 'new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, stack)')
+        s = s.replace('import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;\n', '')
         s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected').replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)')
     if v < (1, 21):
         s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
