@@ -41,11 +41,11 @@ jobs:
         run: |
           set -o pipefail
           export JAVA_HOME_17="$JAVA_HOME_17_X64" JAVA_HOME_21="$JAVA_HOME_21_X64" JAVA_HOME_25="$JAVA_HOME_25_X64"
-          if ! JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget="$TARGET" ":$TARGET:build" --console=plain > build.log 2>&1; then
+          if ! JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget="$TARGET" ":$TARGET:build" --console=plain --stacktrace > build.log 2>&1; then
             # Compiler errors and Gradle failure reasons become one readable annotation.
             msg=$(grep -E "error:|warning: \[removal\]|What went wrong|Could not|> " build.log | grep -v "^> Task" | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=$TARGET::$msg"
-            tail -40 build.log
+            grep -E "^Caused by|^\s+at dev\.joaopvilela" build.log | head -30; tail -40 build.log
             exit 1
           fi
           ls targets/$TARGET/build/libs
