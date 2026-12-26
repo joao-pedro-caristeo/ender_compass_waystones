@@ -1,0 +1,24 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20.2' }
+version = '1.1.1'
+group = 'dev.joaopvilela.endercompass'
+base { archivesName = 'endercompass-fabric-1.21.4' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+repositories { mavenCentral(); maven { url = 'https://maven.fabricmc.net/' } }
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4'
+}
+loom { runs { client { runDir 'run-client' }; server { runDir 'run-server' } } }
+def upstream = rootProject.file('../src/main')
+def generated = layout.buildDirectory.dir('generated/commonJava')
+def overrideRoot = file('src/main/java')
+tasks.register('syncCommonJava', Sync) {
+    from(rootProject.file('neoforge-1.21.4/src/main/java')) { exclude { item -> new File(overrideRoot, item.relativePath.pathString).isFile() } }
+    into(generated)
+}
+sourceSets.main.java.srcDir(generated)
+tasks.named('compileJava') { dependsOn 'syncCommonJava' }
+sourceSets.main.resources.srcDir("$upstream/resources")
+tasks.named('processResources') { exclude 'META-INF/neoforge.mods.toml' }

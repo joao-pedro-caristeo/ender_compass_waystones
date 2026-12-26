@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "endercompass",
+  "version": "1.1.1",
+  "name": "Ender Compass",
+  "description": "Expand vanilla compasses with saved destinations, navigation, and resource-based teleportation.",
+  "authors": ["The Steel Soul"],
+  "contact": {"sources": "https://github.com/joao-pedro-caristeo/ender_compass_waystones"},
+  "license": "All Rights Reserved",
+  "environment": "*",
+  "icon": "assets/endercompass/icon.png",
+  "entrypoints": {
+    "main": ["dev.joaopvilela.endercompass.EnderCompass"],
+    "client": ["dev.joaopvilela.endercompass.client.ClientEvents"]
+  },
+  "depends": {"fabricloader": ">=0.20.1", "fabric-api": "*", "minecraft": "1.21.3", "java": ">=21"}
+}
