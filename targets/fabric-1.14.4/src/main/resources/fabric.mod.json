@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "endercompass",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "name": "Ender Compass Waystones",
   "description": "Save named Banners as Compass destinations, track your last death and teleport with Ender Pearls.",
   "authors": ["The Steel Soul"],

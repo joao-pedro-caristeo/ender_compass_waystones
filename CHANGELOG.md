@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+New
+- Many more Minecraft versions. Forge: 1.12.2, 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.3, 1.19.4, 1.20.2, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8 and 1.21.10. Fabric: 1.14.4, 1.15.2, 1.16.5, 1.17.1, 1.18.2, 1.19.2, 1.19.3, 1.19.4, 1.20.2, 1.20.4, 1.20.6, 1.21.3, 1.21.4, 1.21.5, 1.21.8 and 1.21.10. NeoForge: 1.20.4, 1.20.6, 1.21.3, 1.21.4, 1.21.5, 1.21.8 and 1.21.10.
+- Named Banners as destinations on 1.12.2, 1.14.4 and 1.15.2, where Lodestones and Respawn Anchors don't exist yet. Name a Banner on an Anvil, then Shift + right-click it with the Compass. These versions keep up to 8 destinations.
+- Last death without a Recovery Compass from 1.12.2 to 1.18.2. The mod records where you died, so the Last Death row, its Go button and its teleport work there too.
+
 ## 1.1.1
 
 - Added builds for Minecraft 1.21.11, 26.2, and 26.3 on Forge, Fabric, and NeoForge.

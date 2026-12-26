@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "endercompass",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "name": "Ender Compass",
   "description": "Vanilla compasses with saved destinations, named lodestone and respawn anchors, death-location tracking and fuel-powered teleportation.",
   "environment": "*",

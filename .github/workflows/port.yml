@@ -59,3 +59,33 @@ jobs:
         with:
           name: ${{ matrix.target }}
           path: targets/${{ matrix.target }}/build/libs/*.jar
+
+  collect:
+    # Gathers the jar each target ships (the -srg one where ForgeGradle makes it) on branch jars-<version>.
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Pick and rename the shipping jars
+        run: |
+          mkdir out
+          for dir in artifacts/*/; do
+            t=$(basename "$dir")
+            jar=$(ls "$dir"*-srg.jar 2>/dev/null | head -1)
+            [ -z "$jar" ] && jar=$(ls "$dir"*.jar | grep -v -E -- '-(dev|sources|downgraded-dev|java8-dev)\.jar$' | head -1)
+            v=$(basename "$jar" | sed -E "s/^endercompass-$t-([0-9.]+).*/\1/")
+            cp "$jar" "out/endercompass-$t-$v.jar"
+          done
+          ls out | tee out/FILES.txt
+          (cd out && sha256sum *.jar > SHA256SUMS.txt)
+      - name: Push to jars branch
+        run: |
+          cd out
+          git init -q -b jars
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add . && git commit -qm "Shipping jars from run ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" jars:jars-port

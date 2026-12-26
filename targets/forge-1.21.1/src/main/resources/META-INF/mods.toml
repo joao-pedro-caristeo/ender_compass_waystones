@@ -3,7 +3,7 @@ loaderVersion="[52,)"
 license="All Rights Reserved"
 [[mods]]
 modId="endercompass"
-version="1.1.1"
+version="1.2.0"
 displayName="Ender Compass"
 logoFile="assets/endercompass/icon.png"
 authors="Caristeo Tecnologia"
