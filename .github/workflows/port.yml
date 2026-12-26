@@ -1,0 +1,55 @@
+name: Port
+
+on:
+  push:
+    branches: [port]
+  workflow_dispatch:
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      targets: ${{ steps.list.outputs.targets }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "targets=$(tr -s ' \n' '\n' < targets/PORT_TARGETS | sed '/^$/d' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: ${{ fromJSON(needs.plan.outputs.targets) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: |
+            8
+            17
+            21
+            25
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -o pipefail
+          export JAVA_HOME_17="$JAVA_HOME_17_X64" JAVA_HOME_21="$JAVA_HOME_21_X64" JAVA_HOME_25="$JAVA_HOME_25_X64"
+          if ! JAVA_HOME="$JAVA_HOME_25" ./targets/gradlew -p targets -Ptarget="$TARGET" ":$TARGET:build" --console=plain > build.log 2>&1; then
+            # Compiler errors and Gradle failure reasons become one readable annotation.
+            msg=$(grep -E "error:|warning: \[removal\]|What went wrong|Could not|> " build.log | grep -v "^> Task" | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=$TARGET::$msg"
+            tail -40 build.log
+            exit 1
+          fi
+          ls targets/$TARGET/build/libs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ${{ matrix.target }}
+          path: targets/${{ matrix.target }}/build/libs/*.jar

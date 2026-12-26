@@ -1,0 +1,10 @@
+[{
+  "modid": "endercompass",
+  "name": "Ender Compass Waystones",
+  "version": "${version}",
+  "mcversion": "1.12.2",
+  "description": "Turn the vanilla Compass into a waystone network: save named Banners, point the needle at any of them, and teleport there with Ender Pearls and Chorus Fruit.",
+  "authorList": ["the_steel_soul"],
+  "url": "https://www.curseforge.com/minecraft/mc-mods/ender-compass-waystones",
+  "logoFile": "assets/endercompass/icon.png"
+}]

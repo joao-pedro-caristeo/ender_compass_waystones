@@ -1,5 +1,9 @@
 pluginManagement {
     repositories {
+        maven {
+            url = 'https://nexus.gtnewhorizons.com/repository/public/'
+            content { includeGroupByRegex 'com\\.gtnewhorizons.*' }
+        }
         maven { url = 'https://maven.fabricmc.net/' }
         maven { url = 'https://maven.minecraftforge.net/' }
         maven { url = 'https://maven.neoforged.net/releases/' }
