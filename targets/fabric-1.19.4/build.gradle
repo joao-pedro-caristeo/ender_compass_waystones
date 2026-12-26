@@ -1,0 +1,19 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20.2' }
+version = '1.1.1'
+group = 'dev.joaopvilela.endercompass'
+base { archivesName = 'endercompass-' + project.name }
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+sourceSets.main.java.srcDir(rootProject.file('forge-1.20.1/shared/src/main/java'))
+sourceSets.main.resources.srcDir(rootProject.file('../src/main/resources'))
+tasks.named('processResources') { exclude 'META-INF/neoforge.mods.toml' }
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+dependencies {
+    minecraft 'com.mojang:minecraft:1.19.4'
+    mappings loom.officialMojangMappings()
+    modImplementation 'net.fabricmc:fabric-loader:0.20.1'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.87.2+1.19.4'
+}
+loom { runs { client { runDir 'run-client' }; server { runDir 'run-server' } } }
