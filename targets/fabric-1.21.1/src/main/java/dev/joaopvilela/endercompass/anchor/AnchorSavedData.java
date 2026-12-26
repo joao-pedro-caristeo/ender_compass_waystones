@@ -17,7 +17,7 @@ public final class AnchorSavedData extends SavedData {
     private static final String NAME = "endercompass_anchors";
     private final Map<BlockPos, UUID> identities = new HashMap<>();
     public static AnchorSavedData get(ServerLevel level) {
-        return level.getDataStorage().computeIfAbsent(new Factory<>(AnchorSavedData::new, AnchorSavedData::load), NAME);
+        return level.getDataStorage().computeIfAbsent(new Factory<>(AnchorSavedData::new, AnchorSavedData::load, null), NAME);
     }
     public UUID identity(BlockPos pos) {
         return identities.computeIfAbsent(pos.immutable(), ignored -> { setDirty(); return UUID.randomUUID(); });

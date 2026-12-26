@@ -8,7 +8,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
@@ -105,7 +104,7 @@ public final class CompassMenu extends AbstractContainerMenu {
                 ItemContainerContents.fromItems(java.util.List.of(internal.getItem(2).copyWithCount(1))));
         inventory.setChanged();
         if (compassSlot == Inventory.SLOT_OFFHAND && inventory.player instanceof ServerPlayer player)
-            player.connection.send(new ClientboundSetPlayerInventoryPacket(compassSlot, stack()));
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, compassSlot, stack()));
     }
     @Override public boolean stillValid(Player player) {
         CompassMemory current = memory(); return current != null && current.stackId().equals(stackId);
@@ -176,7 +175,7 @@ public final class CompassMenu extends AbstractContainerMenu {
     private void sync(Player player) {
         saveInternal();
         if (player instanceof ServerPlayer server)
-            server.connection.send(new ClientboundSetPlayerInventoryPacket(compassSlot, stack()));
+            server.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, compassSlot, stack()));
         broadcastChanges();
     }
     @Override public void clicked(int slotIndex, int buttonNum, ClickType input, Player player) {

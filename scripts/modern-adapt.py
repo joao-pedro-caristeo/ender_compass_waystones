@@ -37,9 +37,15 @@ def fix(s, path):
         s = s.replace('FMLClientSetupEvent.getBus(context.getModEventBus()).addListener(event ->', 'context.getModEventBus().addListener((FMLClientSetupEvent event) ->')
         s = s.replace('hurtAndBreak(wear, player.level(),', 'hurtAndBreak(wear, player.serverLevel(),')
     if v < (1, 21, 5):
-        s = s.replace('new ClientboundSetPlayerInventoryPacket(slot, stack)', 'new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, stack)')
+        s = re.sub(r'new ClientboundSetPlayerInventoryPacket\(([^,]+), ', r'new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, \1, ', s)
         s = s.replace('import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;\n', '')
         s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected').replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)')
+    if v < (1, 21, 2):
+        s = re.sub(r'isOnCooldown\((\w+(?:\.\w+\(\))?)\)', r'isOnCooldown(\1.getItem())', s)
+        s = s.replace('player.getCooldowns().getCooldownGroup(stack)', 'stack.getItem()')
+        s = s.replace('java.util.Set.of(), player.getYRot(), player.getXRot(), false)', 'java.util.Set.of(), player.getYRot(), player.getXRot())')
+        s = re.sub(r'hurtServer\([^,]+, ', 'hurt(', s)
+        s = s.replace('g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, ', 'g.blitSprite(')
     if v < (1, 21):
         s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
         s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')

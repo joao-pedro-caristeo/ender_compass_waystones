@@ -180,7 +180,7 @@ public final class CompassMenu extends AbstractContainerMenu {
     private void sync(Player player) {
         saveInternal();
         if (player instanceof ServerPlayer server)
-            server.connection.send(new ClientboundSetPlayerInventoryPacket(compassSlot, stack()));
+            server.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, compassSlot, stack()));
         broadcastChanges();
     }
     @Override public ItemStack quickMoveStack(Player player, int clicked) {

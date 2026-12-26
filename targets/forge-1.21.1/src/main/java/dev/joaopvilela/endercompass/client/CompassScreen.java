@@ -102,7 +102,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     }
 
     private boolean onCooldown() {
-        return minecraft != null && minecraft.player != null && minecraft.player.getCooldowns().isOnCooldown(menu.stack());
+        return minecraft != null && minecraft.player != null && minecraft.player.getCooldowns().isOnCooldown(menu.stack().getItem());
     }
 
     /** Everything that changes which buttons exist or whether they are enabled. */
@@ -399,7 +399,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         arrow(g, x + chorus.x - 23, y + chorus.y + 4, 20, false);
 
         for (Slot slot : menu.slots) {
-            if (slot.isActive()) g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, SLOT, x + slot.x - 1, y + slot.y - 1, 18, 18);
+            if (slot.isActive()) g.blitSprite(SLOT, x + slot.x - 1, y + slot.y - 1, 18, 18);
         }
         placeholder(g, 0, Items.ENDER_PEARL);
         placeholder(g, 1, Items.CHORUS_FRUIT);

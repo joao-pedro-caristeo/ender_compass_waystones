@@ -30,20 +30,19 @@ import java.util.UUID;
 import java.util.ArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 
 /** Server-owned bootstrap and contextual feedback for compatible vanilla stacks. */
 public final class CompassEvents {
     public static void register() {
         CompassEvents events = new CompassEvents();
-        PlayerTickEvent.Post.BUS.addListener(events::playerTick);
-        LivingDamageEvent.BUS.addListener(events::damaged);
-        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(events::logout);
-        PlayerEvent.PlayerChangedDimensionEvent.BUS.addListener(events::changedDimension);
-        PlayerInteractEvent.RightClickItem.BUS.addListener(events::use);
-        PlayerInteractEvent.RightClickBlock.BUS.addListener(events::registerAnchor);
-        BlockEvent.BreakEvent.BUS.addListener(events::breakAnchor);
-        ItemTooltipEvent.BUS.addListener(events::tooltip);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::playerTick);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::damaged);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::logout);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::changedDimension);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::use);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::registerAnchor);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::breakAnchor);
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(events::tooltip);
     }
 
     public void playerTick(PlayerTickEvent.Post event) {
@@ -99,7 +98,7 @@ public final class CompassEvents {
     public static void openCompass(net.minecraft.server.level.ServerPlayer player, int slot, boolean management) {
         ItemStack stack = player.getInventory().getItem(slot);
         refreshAnchors(player, stack);
-        player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, stack));
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket(-2, 0, slot, stack));
         player.openMenu(new SimpleMenuProvider((id, inventory, ignored) -> new CompassMenu(id, inventory, slot, management),
                 Component.translatable("gui.endercompass.title")), buffer -> {
                     buffer.writeVarInt(slot); buffer.writeBoolean(management);
