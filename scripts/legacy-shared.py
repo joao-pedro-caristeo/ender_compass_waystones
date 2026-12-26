@@ -62,6 +62,23 @@ def common(s):
     if v < (1, 19):
         s = re.sub(r'StringRepresentable\.fromEnum\((\w+)::values\)',
                    r'StringRepresentable.fromEnum(\1::values, n -> java.util.Arrays.stream(\1.values()).filter(e -> e.getSerializedName().equals(n)).findFirst().orElse(null))', s)
+    if v < (1, 17):
+        s = s.replace('.getInventory()', '.inventory')
+        s = re.sub(r'([\w.]+(?:\(\))?)\.is\(Items\.(\w+)\)', r'(\1.getItem() == Items.\2)', s)
+        s = s.replace('candidate.is(item)', 'candidate.getItem() == item')
+        s = s.replace('addRenderableWidget(', 'addButton(')
+        s = s.replace('dynamic.forEach(this::removeWidget);', 'dynamic.forEach(w -> { buttons.remove(w); children.remove(w); });')
+        s = s.replace('new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, ', 'new ClientboundContainerSetSlotPacket(-2, ')
+        s = re.sub(r'style\.withColor\(([A-Z_]+)\)', r'style.withColor(net.minecraft.network.chat.TextColor.fromRgb(\1))', s)
+        s = re.sub(r'StringRepresentable\.fromEnum\((\w+)::values\)', r'com.mojang.serialization.Codec.STRING.xmap(n -> java.util.Arrays.stream(\1.values()).filter(e -> e.getSerializedName().equals(n)).findFirst().orElse(null), \1::getSerializedName)', s)
+        s = re.sub(r'computeIfAbsent\((\w+)::load, (\w+)::new, (\w+)\)', r'computeIfAbsent(\2::new, \3)', s)
+        m = re.search(r'class (\w+) extends SavedData \{', s)
+        if m:
+            cls = m.group(1); field = 'identities' if cls == 'AnchorSavedData' else 'deaths'
+            s = s.replace(m.group(0), m.group(0) + f'\n    public {cls}() {{ super(NAME); }}\n    @Override public void load(CompoundTag tag) {{ {field}.putAll(read(tag).{field}); }}', 1)
+            s = s.replace(f'private static {cls} load(CompoundTag tag)', f'private static {cls} read(CompoundTag tag)')
+            s = s.replace(f'{cls} data = new {cls}();', f'{cls} data = new {cls}();')
+        s = s.replace('RenderSystem.setShaderColor(', 'RenderSystem.color4f(')
     if old_text:
         s = s.replace('net.minecraft.network.chat.Component.translatable(', 'Component.translatable(')
         s = s.replace('net.minecraft.network.chat.Component.literal(', 'Component.literal(')
