@@ -6,6 +6,7 @@ plugins {
 version = '1.1.1'
 group = 'dev.joaopvilela.endercompass'
 base { archivesName = 'endercompass-' + project.name }
+minecraft { mappings('official', '1.15.2') }
 java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
 repositories {
     minecraft.mavenizer(it)
