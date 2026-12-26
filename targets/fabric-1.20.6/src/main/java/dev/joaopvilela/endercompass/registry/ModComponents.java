@@ -13,7 +13,7 @@ public final class ModComponents {
             .persistent(CompassMemory.CODEC).networkSynchronized(CompassMemory.STREAM_CODEC).cacheEncoding().build();
     public static final Supplier<DataComponentType<CompassMemory>> MEMORY = () -> TYPE;
     public static void register() {
-        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, ResourceLocation.fromNamespaceAndPath(EnderCompass.MOD_ID, "memory"), TYPE);
+        Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, new ResourceLocation(EnderCompass.MOD_ID, "memory"), TYPE);
     }
     private ModComponents() {}
 }

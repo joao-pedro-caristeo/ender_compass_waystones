@@ -39,7 +39,7 @@ public final class TeleportChannelService {
         if (memory == null || memory.activeAnchor().isEmpty()) return fail(player, "message.endercompass.no_active");
         AnchorData anchor = memory.anchors().stream().filter(a -> a.id().equals(memory.activeAnchor().get())).findFirst().orElse(null);
         if (anchor == null) return false;
-        boolean cross = !anchor.dimension().equals(player.level().dimension().identifier());
+        boolean cross = !anchor.dimension().equals(player.level().dimension().location());
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
         if (player.getCooldowns().isOnCooldown(stack)) return fail(player, "message.endercompass.cooldown");
@@ -91,7 +91,7 @@ public final class TeleportChannelService {
         stack.set(ModComponents.MEMORY.get(), consumed);
         var cooldown = player.getCooldowns().getCooldownGroup(stack);
         stack.hurtAndBreak(wear, player.level(), player, ignored -> {});
-        player.hurtServer(player.level(), player.damageSources().fall(), 5.0f); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);
+        player.hurtServer(player.serverLevel(), player.damageSources().fall(), 5.0f); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);
         destination.playSound(null, pos, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 1f);
     }
     private static void completeDeath(ServerPlayer player, ItemStack stack, GlobalPos expectedDeath) {
@@ -110,7 +110,7 @@ public final class TeleportChannelService {
         stack.hurtAndBreak(wear, player.level(), player, ignored -> {});
         player.setLastDeathLocation(java.util.Optional.empty()); stack.remove(DataComponents.LODESTONE_TRACKER);
         ModPayloads.clearDeath(player);
-        player.hurtServer(player.level(), player.damageSources().fall(), 5); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);
+        player.hurtServer(player.serverLevel(), player.damageSources().fall(), 5); player.getCooldowns().addCooldown(cooldown, cross ? 600 : 200);
     }
     private static boolean hasEcho(ItemStack stack) {
         return stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne().is(Items.RECOVERY_COMPASS);

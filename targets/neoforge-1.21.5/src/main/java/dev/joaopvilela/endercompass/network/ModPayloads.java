@@ -16,6 +16,10 @@ public final class ModPayloads {
     @SubscribeEvent
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar("1");
-        registrar.playToClient(ClearDeathLocationPayload.TYPE, ClearDeathLocationPayload.CODEC);
+        registrar.playToClient(ClearDeathLocationPayload.TYPE, ClearDeathLocationPayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var player = net.minecraft.client.Minecraft.getInstance().player;
+                    if (player != null) player.setLastDeathLocation(java.util.Optional.empty());
+                }));
     }
 }

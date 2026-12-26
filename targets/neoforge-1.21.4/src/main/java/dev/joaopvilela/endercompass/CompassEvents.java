@@ -31,18 +31,18 @@ import java.util.UUID;
 import java.util.ArrayList;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 
 /** Server-owned bootstrap and contextual feedback for compatible vanilla stacks. */
 public final class CompassEvents {
     @SubscribeEvent public void playerTick(PlayerTickEvent.Post event) {
-        dev.joaopvilela.endercompass.teleport.TeleportChannelService.tick(event);
+        dev.joaopvilela.endercompass.teleport.TeleportChannelService.tick(event.getEntity());
         if (!(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) || player.getLastDeathLocation().isEmpty()) return;
         var death = player.getLastDeathLocation().get();
         if (death.dimension() != player.level().dimension() || player.blockPosition().distSqr(death.pos()) > 9) return;
         boolean trackingDeath = false;
-        for (int index = 0; index < player.getInventory().getContainerSize(); index++) {
-            ItemStack candidate = player.getInventory().getItem(index);
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack candidate = player.getInventory().getItem(slot);
             var contents = candidate.getOrDefault(net.minecraft.core.component.DataComponents.CONTAINER, net.minecraft.world.item.component.ItemContainerContents.EMPTY);
             var tracker = candidate.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
             if (contents.copyOne().is(Items.RECOVERY_COMPASS) && tracker != null
@@ -53,7 +53,7 @@ public final class CompassEvents {
         }
         if (trackingDeath) {
             player.setLastDeathLocation(Optional.empty());
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player, new dev.joaopvilela.endercompass.network.ClearDeathLocationPayload());
+            dev.joaopvilela.endercompass.network.ModPayloads.sendClearDeath(player);
             player.displayClientMessage(Component.translatable("message.endercompass.death_reached"), true);
         }
     }
@@ -78,7 +78,7 @@ public final class CompassEvents {
             stack.set(ModComponents.MEMORY.get(), CompassMemory.empty(false));
         }
         var player = (net.minecraft.server.level.ServerPlayer) event.getEntity();
-        int slot = event.getHand() == InteractionHand.MAIN_HAND ? player.getInventory().selected : 40;
+        int slot = event.getHand() == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() : 40;
         openCompass(player, slot, player.isShiftKeyDown());
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
@@ -88,14 +88,17 @@ public final class CompassEvents {
     public static void openCompass(net.minecraft.server.level.ServerPlayer player, int slot, boolean management) {
         ItemStack stack = player.getInventory().getItem(slot);
         refreshAnchors(player, stack);
-        player.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, slot, stack));
-        player.openMenu(new SimpleMenuProvider((id, inventory, ignored) -> new CompassMenu(id, inventory, slot, management),
-                Component.translatable("gui.endercompass.title")), buffer -> {
-                    buffer.writeVarInt(slot); buffer.writeBoolean(management);
-                    var death = player.getLastDeathLocation();
-                    buffer.writeBoolean(death.isPresent());
-                    death.ifPresent(pos -> net.minecraft.core.GlobalPos.STREAM_CODEC.encode(buffer, pos));
-                });
+        player.connection.send(new ClientboundSetPlayerInventoryPacket(slot, stack));
+        player.openMenu(new net.minecraft.world.MenuProvider() {
+            public Component getDisplayName() { return Component.translatable("gui.endercompass.title"); }
+            public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, net.minecraft.world.entity.player.Player ignored) { return new CompassMenu(id, inventory, slot, management); }
+            public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+                buffer.writeVarInt(slot); buffer.writeBoolean(management);
+                var death = player.getLastDeathLocation();
+                buffer.writeBoolean(death.isPresent());
+                death.ifPresent(pos -> net.minecraft.core.GlobalPos.STREAM_CODEC.encode(buffer, pos));
+            }
+        });
     }
 
     private static void refreshAnchors(net.minecraft.server.level.ServerPlayer player, ItemStack stack) {
@@ -103,7 +106,7 @@ public final class CompassEvents {
         if (memory == null) return;
         var refreshed = new ArrayList<AnchorData>(memory.anchors().size());
         for (AnchorData anchor : memory.anchors()) {
-            ServerLevel target = player.server.getLevel(ResourceKey.create(Registries.DIMENSION, anchor.dimension()));
+            ServerLevel target = player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, anchor.dimension()));
             if (target == null) { refreshed.add(new AnchorData(anchor.id(), anchor.type(), anchor.dimension(), anchor.pos(), anchor.name(), anchor.bannerColor(), anchor.registeredAt(), AnchorData.Status.DIMENSION_UNAVAILABLE, anchor.knownCharges())); continue; }
             var state = target.getBlockState(anchor.pos());
             boolean physical = anchor.type() == AnchorData.Type.LODESTONE ? state.is(Blocks.LODESTONE) : state.is(Blocks.RESPAWN_ANCHOR);

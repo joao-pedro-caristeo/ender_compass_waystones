@@ -3,17 +3,17 @@ package dev.joaopvilela.endercompass.component;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 
 import java.util.UUID;
 
-public record AnchorData(UUID id, Type type, Identifier dimension, BlockPos pos,
+public record AnchorData(UUID id, Type type, ResourceLocation dimension, BlockPos pos,
                          String name, int bannerColor, long registeredAt, Status status, int knownCharges) {
     public static final Codec<AnchorData> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("id").forGetter(AnchorData::id),
             Type.CODEC.fieldOf("type").forGetter(AnchorData::type),
-            Identifier.CODEC.fieldOf("dimension").forGetter(AnchorData::dimension),
+            ResourceLocation.CODEC.fieldOf("dimension").forGetter(AnchorData::dimension),
             BlockPos.CODEC.fieldOf("pos").forGetter(AnchorData::pos),
             Codec.STRING.validate(s -> s.length() <= 128 ? com.mojang.serialization.DataResult.success(s)
                     : com.mojang.serialization.DataResult.error(() -> "anchor name too long"))

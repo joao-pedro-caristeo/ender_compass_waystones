@@ -173,7 +173,7 @@ public final class CompassEvents {
         stack.set(ModComponents.MEMORY.get(), before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
         if (!known) {
             if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-xpCost);
-            stack.hurtAndBreak(1, level, (net.minecraft.server.level.ServerPlayer) player, ignored -> {});
+            stack.hurtAndBreak(1, ((net.minecraft.server.level.ServerPlayer) player).getRandom(), (net.minecraft.server.level.ServerPlayer) player, () -> {});
         }
         player.displayClientMessage(Component.translatable(known ? "message.endercompass.updated" : "message.endercompass.registered", anchor.name()), true);
         return InteractionResult.SUCCESS;

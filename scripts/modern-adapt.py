@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Rewrites the cloned 1.21.11 (or 1.21.1) code of the <loader>-<mc> targets for that Minecraft version.
+Run after clone-target.py. Usage: modern-adapt.py <mc>"""
+import os, re, sys
+mc = sys.argv[1]
+v = tuple(int(x) for x in mc.split('.'))
+T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'targets')
+
+
+def fix(s, path):
+    if v < (1, 21, 11):
+        s = re.sub(r'\bIdentifier\b', 'ResourceLocation', s)
+        s = s.replace('.identifier()', '.location()')
+    if v < (1, 21, 6):
+        s = s.replace('hurtServer(player.level(),', 'hurtServer(player.serverLevel(),')
+        s = s.replace('(ServerLevel) player.level()', 'player.serverLevel()')
+        if path.endswith('neoforge/network/ModPayloads.java') or ('neoforge-' in path and path.endswith('network/ModPayloads.java')):
+            s = s.replace('registrar.playToClient(ClearDeathLocationPayload.TYPE, ClearDeathLocationPayload.CODEC);',
+                          'registrar.playToClient(ClearDeathLocationPayload.TYPE, ClearDeathLocationPayload.CODEC,\n'
+                          '                (payload, context) -> context.enqueueWork(() -> {\n'
+                          '                    var player = net.minecraft.client.Minecraft.getInstance().player;\n'
+                          '                    if (player != null) player.setLastDeathLocation(java.util.Optional.empty());\n'
+                          '                }));')
+        if 'neoforge-' in path and path.endswith('client/ClientEvents.java'):
+            s = re.sub(r'\n    @SubscribeEvent public static void payloads\(RegisterClientPayloadHandlersEvent event\) \{.*?\n    \}\n', '\n', s, flags=re.S)
+            s = s.replace('import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;\n', '')
+    if v < (1, 21):
+        s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
+        s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
+        s = re.sub(r'hurtAndBreak\(([^,]+), [^,]+, ((?:\([\w.]+\) )?[\w.()]+), ignored -> \{\}\)', r'hurtAndBreak(\1, (\2).getRandom(), \2, () -> {})', s)
+        s = s.replace('DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ', 'DeferredRegister.createDataComponents(')
+        s = s.replace('LivingDamageEvent.Post event', 'LivingDamageEvent event')
+    return s
+
+
+for loader in ('neoforge', 'forge', 'fabric'):
+    base = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java')
+    for d, _, files in os.walk(base):
+        for n in files:
+            if not n.endswith('.java'): continue
+            p = os.path.join(d, n)
+            s = open(p, encoding='utf-8').read()
+            s2 = fix(s, p)
+            if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
+print('adapted', mc)

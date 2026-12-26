@@ -13,7 +13,7 @@ public final class ModMenus {
     private static final MenuType<CompassMenu> TYPE = new ExtendedScreenHandlerType<>(CompassMenu::new, CompassMenu.Opening.CODEC);
     public static final Supplier<MenuType<CompassMenu>> COMPASS = () -> TYPE;
     public static void register() {
-        Registry.register(BuiltInRegistries.MENU, ResourceLocation.fromNamespaceAndPath(EnderCompass.MOD_ID, "compass"), TYPE);
+        Registry.register(BuiltInRegistries.MENU, new ResourceLocation(EnderCompass.MOD_ID, "compass"), TYPE);
     }
     private ModMenus() {}
 }

@@ -14,7 +14,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.DyeColor;
@@ -37,7 +37,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     private static final int INFO_LINE = 0xFF464646, INFO_FILL = 0xFF121112;
     private static final int PANEL = 0xFFC6C6C6, PANEL_LIGHT = 0xFFFFFFFF, PANEL_SHADOW = 0xFF555555, OUTLINE = 0xFF000000;
     private static final int SLOT_FILL = 0xFF8B8B8B, SLOT_DARK = 0xFF373737, ARROW = 0xFF8B8B8B;
-    private static final Identifier SLOT = Identifier.withDefaultNamespace("container/slot");
+    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
 
     // Destinations layout, in GUI pixels relative to leftPos/topPos.
     private static final int PAGE_SIZE = 5, ROW_H = 20, ROW_PITCH = 22, GAP = 2;
@@ -123,12 +123,12 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         return anchor.status() == AnchorData.Status.NO_SIGNAL || anchor.status() == AnchorData.Status.DIMENSION_UNAVAILABLE;
     }
 
-    private boolean isCrossDimension(Identifier target) {
-        return minecraft != null && minecraft.level != null && !minecraft.level.dimension().identifier().equals(target);
+    private boolean isCrossDimension(ResourceLocation target) {
+        return minecraft != null && minecraft.level != null && !minecraft.level.dimension().location().equals(target);
     }
 
     /** Mirrors the checks in TeleportChannelService.start so the button is disabled before the click fails. */
-    private Component teleportBlocker(Identifier target, AnchorData anchor) {
+    private Component teleportBlocker(ResourceLocation target, AnchorData anchor) {
         if (anchor != null && anchor.status() == AnchorData.Status.DIMENSION_UNAVAILABLE)
             return Component.translatable("status.endercompass.dimension_unavailable");
         if (anchor != null && noSignal(anchor)) return Component.translatable("status.endercompass.signal_lost");
@@ -184,7 +184,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
             int y = topPos + LIST_Y + visual * ROW_PITCH;
             if (entry.death()) {
                 GlobalPos death = menu.lastDeath().get();
-                Component blocker = teleportBlocker(death.dimension().identifier(), null);
+                Component blocker = teleportBlocker(death.dimension().location(), null);
                 addButton(goLabel(trackingDeath()), goX(), y, GO_W, CompassMenu.BUTTON_TRACK_DEATH, true, null);
                 addButton(Component.translatable("gui.endercompass.teleport_short"), tpX(), y, TP_W, CompassMenu.BUTTON_TELEPORT_DEATH, blocker == null, blocker);
                 addButton(Component.literal("×"), removeX(), y, X_W, CompassMenu.BUTTON_CLEAR_DEATH, true, Component.translatable("gui.endercompass.delete"));
@@ -324,13 +324,13 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         g.fill(x + 1, y + 1, x + infoWidth() - 1, y + ROW_H - 1, INFO_FILL);
 
         String name; int nameColor; String right; int rightColor = TEXT;
-        Identifier dimension; BlockPos pos; boolean showCost = true;
+        ResourceLocation dimension; BlockPos pos; boolean showCost = true;
         if (entry.death()) {
             GlobalPos death = menu.lastDeath().get();
             g.renderFakeItem(new ItemStack(Items.RECOVERY_COMPASS), x + 2, y + 2);
             name = Component.translatable("gui.endercompass.last_death").getString();
             nameColor = RED;
-            dimension = death.dimension().identifier(); pos = death.pos();
+            dimension = death.dimension().location(); pos = death.pos();
             right = distanceOrDimension(dimension, pos);
         } else {
             AnchorData anchor = memory.anchors().get(entry.anchor());
@@ -376,13 +376,13 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         return iconX;
     }
 
-    private String distanceOrDimension(Identifier dimension, BlockPos pos) {
+    private String distanceOrDimension(ResourceLocation dimension, BlockPos pos) {
         if (isCrossDimension(dimension) || minecraft == null || minecraft.player == null) return dimensionName(dimension);
         return Math.round(Math.sqrt(minecraft.player.blockPosition().distSqr(pos))) + "m";
     }
 
     private static ItemStack bannerItem(int colorId) {
-        Identifier bannerId = Identifier.withDefaultNamespace(DyeColor.byId(colorId).getName() + "_banner");
+        ResourceLocation bannerId = ResourceLocation.withDefaultNamespace(DyeColor.byId(colorId).getName() + "_banner");
         return new ItemStack(BuiltInRegistries.ITEM.getValue(bannerId));
     }
 
@@ -475,7 +475,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         if (entry.death()) {
             GlobalPos death = menu.lastDeath().get();
             lines.add(Component.translatable("gui.endercompass.last_death").withColor(RED));
-            lines.add(Component.literal(dimensionName(death.dimension().identifier()) + ": " + coordinates(death.pos())).withColor(MUTED));
+            lines.add(Component.literal(dimensionName(death.dimension().location()) + ": " + coordinates(death.pos())).withColor(MUTED));
         } else {
             AnchorData anchor = memory.anchors().get(entry.anchor());
             lines.add(Component.literal(anchor.name()));
@@ -486,7 +486,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         g.setTooltipForNextFrame(font, lines, java.util.Optional.empty(), mouseX, mouseY);
     }
 
-    private String dimensionName(Identifier dimension) {
+    private String dimensionName(ResourceLocation dimension) {
         return switch (dimension.getPath()) {
             case "overworld" -> Component.translatable("dimension.endercompass.overworld").getString();
             case "the_nether" -> Component.translatable("dimension.endercompass.nether").getString();

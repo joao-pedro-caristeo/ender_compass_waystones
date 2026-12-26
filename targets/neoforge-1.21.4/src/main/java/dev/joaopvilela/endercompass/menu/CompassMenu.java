@@ -8,13 +8,14 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
+import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -34,16 +35,25 @@ public final class CompassMenu extends AbstractContainerMenu {
     private final UUID stackId;
     private final boolean management;
     private java.util.Optional<GlobalPos> deathLocation;
-    private final SimpleContainer internal = new SimpleContainer(INTERNAL_SLOTS);
+    private final SimpleContainer internal = new SimpleContainer(INTERNAL_SLOTS) {
+        @Override public void setChanged() { super.setChanged(); saveInternal(); }
+    };
     private boolean loading = true;
 
-    private record Opening(int slot, boolean management, java.util.Optional<GlobalPos> death) {}
+    public record Opening(int slot, boolean management, java.util.Optional<GlobalPos> death) {
+        public static final net.minecraft.network.codec.StreamCodec<RegistryFriendlyByteBuf, Opening> CODEC =
+                net.minecraft.network.codec.StreamCodec.of((buffer, value) -> {
+                    buffer.writeVarInt(value.slot()); buffer.writeBoolean(value.management());
+                    buffer.writeBoolean(value.death().isPresent());
+                    value.death().ifPresent(pos -> GlobalPos.STREAM_CODEC.encode(buffer, pos));
+                }, CompassMenu::readOpening);
+    }
     private static Opening readOpening(RegistryFriendlyByteBuf data) {
         int slot = data.readVarInt(); boolean management = data.readBoolean();
         return new Opening(slot, management, data.readBoolean() ? java.util.Optional.of(GlobalPos.STREAM_CODEC.decode(data)) : java.util.Optional.empty());
     }
     public CompassMenu(int id, Inventory inventory, RegistryFriendlyByteBuf data) { this(id, inventory, readOpening(data)); }
-    private CompassMenu(int id, Inventory inventory, Opening opening) { this(id, inventory, opening.slot(), opening.management(), opening.death()); }
+    public CompassMenu(int id, Inventory inventory, Opening opening) { this(id, inventory, opening.slot(), opening.management(), opening.death()); }
     public CompassMenu(int id, Inventory inventory, int slot, boolean management) {
         this(id, inventory, slot, management, inventory.player.getLastDeathLocation());
     }
@@ -85,7 +95,7 @@ public final class CompassMenu extends AbstractContainerMenu {
         return new Slot(inventory, inventoryIndex, x, y) {
             @Override public boolean isActive() { return management; }
             @Override public boolean mayPickup(Player player) { return inventoryIndex != compassSlot && super.mayPickup(player); }
-            @Override public boolean mayPlace(ItemStack candidate) { return inventoryIndex != compassSlot && super.mayPlace(candidate); }
+            @Override public boolean mayPlace(ItemStack stack) { return inventoryIndex != compassSlot && super.mayPlace(stack); }
         };
     }
     public boolean management() { return management; }
@@ -95,21 +105,18 @@ public final class CompassMenu extends AbstractContainerMenu {
     public java.util.Optional<GlobalPos> lastDeath() { return hasEchoCompass() ? deathLocation : java.util.Optional.empty(); }
 
     private void saveInternal() {
-        if (loading || inventory.player.level().isClientSide || !stillValid(inventory.player)) return;
+        if (loading || !(inventory.player instanceof ServerPlayer) || !stillValid(inventory.player)) return;
         stack().set(ModComponents.MEMORY.get(), memory().withFuel(internal.getItem(0).getCount(), internal.getItem(1).getCount()));
         if (internal.getItem(2).isEmpty()) stack().remove(DataComponents.CONTAINER);
         else stack().set(DataComponents.CONTAINER,
                 ItemContainerContents.fromItems(java.util.List.of(internal.getItem(2).copyWithCount(1))));
         inventory.setChanged();
-        if (inventory.player instanceof ServerPlayer server)
-            server.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, compassSlot, stack()));
     }
     @Override public boolean stillValid(Player player) {
-        CompassMemory current = memory();
-        return (stack().is(Items.COMPASS) || stack().is(Items.RECOVERY_COMPASS)) && current != null && current.stackId().equals(stackId);
+        CompassMemory current = memory(); return current != null && current.stackId().equals(stackId);
     }
     @Override public boolean clickMenuButton(Player player, int id) {
-        if (!stillValid(player) || management && id != BUTTON_SHOW_DESTINATIONS || !management && id == BUTTON_SHOW_DESTINATIONS) return false;
+        if (!(player instanceof ServerPlayer) || !stillValid(player) || (management && id != BUTTON_SHOW_DESTINATIONS)) return false;
         if (id == BUTTON_SHOW_DESTINATIONS) {
             saveInternal();
             if (player instanceof ServerPlayer server) dev.joaopvilela.endercompass.CompassEvents.openCompass(server, compassSlot, false);
@@ -166,7 +173,7 @@ public final class CompassMenu extends AbstractContainerMenu {
         stack().remove(DataComponents.LODESTONE_TRACKER);
         sync(player);
         if (player instanceof ServerPlayer server)
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(server, new dev.joaopvilela.endercompass.network.ClearDeathLocationPayload());
+            dev.joaopvilela.endercompass.network.ModPayloads.sendClearDeath(server);
         player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.endercompass.death_cleared"), true);
         if (player instanceof ServerPlayer server) server.closeContainer();
         return true;
@@ -174,14 +181,8 @@ public final class CompassMenu extends AbstractContainerMenu {
     private void sync(Player player) {
         saveInternal();
         if (player instanceof ServerPlayer server)
-            server.connection.send(new ClientboundContainerSetSlotPacket(ClientboundContainerSetSlotPacket.PLAYER_INVENTORY, 0, compassSlot, stack()));
+            server.connection.send(new ClientboundSetPlayerInventoryPacket(compassSlot, stack()));
         broadcastChanges();
-    }
-    @Override public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
-        if (!management || !stillValid(player)) return;
-        if (type == net.minecraft.world.inventory.ClickType.SWAP && button == compassSlot) return;
-        super.clicked(slotId, button, type, player);
-        saveInternal();
     }
     @Override public ItemStack quickMoveStack(Player player, int clicked) {
         if (!management || !stillValid(player) || clicked < 0 || clicked >= slots.size()) return ItemStack.EMPTY;
@@ -195,6 +196,12 @@ public final class CompassMenu extends AbstractContainerMenu {
         }
         if (original.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         slot.onTake(player, original); saveInternal(); return result;
+    }
+    @Override public void clicked(int slotIndex, int button, ClickType input, Player player) {
+        if (!management || !stillValid(player) || (input == ClickType.SWAP && button == compassSlot)) return;
+        if (slotIndex >= 0 && slotIndex < slots.size() && !slots.get(slotIndex).mayPickup(player)) return;
+        super.clicked(slotIndex, button, input, player);
+        saveInternal();
     }
     @Override public void removed(Player player) { saveInternal(); super.removed(player); }
 }

@@ -36,7 +36,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
     private static final int INFO_LINE = 0xFF464646, INFO_FILL = 0xFF121112;
     private static final int PANEL = 0xFFC6C6C6, PANEL_LIGHT = 0xFFFFFFFF, PANEL_SHADOW = 0xFF555555, OUTLINE = 0xFF000000;
     private static final int SLOT_FILL = 0xFF8B8B8B, SLOT_DARK = 0xFF373737, ARROW = 0xFF8B8B8B;
-    private static final ResourceLocation SLOT = ResourceLocation.withDefaultNamespace("container/slot");
+    private static final ResourceLocation SLOT = new ResourceLocation("container/slot");
 
     // Destinations layout, in GUI pixels relative to leftPos/topPos.
     private static final int PAGE_SIZE = 5, ROW_H = 20, ROW_PITCH = 22, GAP = 2;

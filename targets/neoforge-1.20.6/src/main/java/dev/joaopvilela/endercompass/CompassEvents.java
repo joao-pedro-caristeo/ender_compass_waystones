@@ -57,7 +57,7 @@ public final class CompassEvents {
             player.displayClientMessage(Component.translatable("message.endercompass.death_reached"), true);
         }
     }
-    @SubscribeEvent public void damaged(LivingDamageEvent.Post event) {
+    @SubscribeEvent public void damaged(LivingDamageEvent event) {
         if (event.getNewDamage() > 0 && event.getEntity() instanceof net.minecraft.world.entity.player.Player player)
             dev.joaopvilela.endercompass.teleport.TeleportChannelService.cancel(player);
     }
@@ -159,7 +159,7 @@ public final class CompassEvents {
         stack.set(ModComponents.MEMORY.get(), before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
         if (!known) {
             if (!event.getEntity().hasInfiniteMaterials()) event.getEntity().giveExperienceLevels(-xpCost);
-            stack.hurtAndBreak(1, level, (net.minecraft.server.level.ServerPlayer) event.getEntity(), ignored -> {});
+            stack.hurtAndBreak(1, ((net.minecraft.server.level.ServerPlayer) event.getEntity()).getRandom(), (net.minecraft.server.level.ServerPlayer) event.getEntity(), () -> {});
         }
         event.getEntity().displayClientMessage(Component.translatable(known ? "message.endercompass.updated" : "message.endercompass.registered", anchor.name()), true);
     }

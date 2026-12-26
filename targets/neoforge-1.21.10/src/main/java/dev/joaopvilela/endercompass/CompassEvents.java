@@ -157,7 +157,7 @@ public final class CompassEvents {
         }
         var b = banner.get();
         AnchorData anchor = new AnchorData(id, lodestone ? AnchorData.Type.LODESTONE : AnchorData.Type.RESPAWN_ANCHOR,
-                level.dimension().identifier(), pos.immutable(), b.getName().getString(), b.getBaseColor().getId(),
+                level.dimension().location(), pos.immutable(), b.getName().getString(), b.getBaseColor().getId(),
                 level.getGameTime(), AnchorData.Status.VALID, respawn ? state.getValue(RespawnAnchorBlock.CHARGE) : -1);
         stack.set(ModComponents.MEMORY.get(), before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
         if (!known) {

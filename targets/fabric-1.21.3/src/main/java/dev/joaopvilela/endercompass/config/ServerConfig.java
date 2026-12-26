@@ -1,39 +1,32 @@
 package dev.joaopvilela.endercompass.config;
-
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.storage.LevelResource;
+import net.fabricmc.loader.api.FabricLoader;
 import java.nio.file.Files;
 import java.util.Properties;
-
+import java.util.function.IntSupplier;
 public final class ServerConfig {
-    public static final int DEFAULT_COMPASS_DURABILITY = 128;
-    public static final int DEFAULT_RECOVERY_DURABILITY = 192;
-    public static final IntValue MAX_ANCHORS = new IntValue(8, 1, 64);
-    public static final IntValue BANNER_RADIUS = new IntValue(2, 1, 8);
-    public static final class IntValue {
-        private final int fallback, min, max;
-        private int value;
-        private IntValue(int fallback, int min, int max) { this.fallback = fallback; this.min = min; this.max = max; value = fallback; }
-        public int get() { return value; }
-        private void load(String text) {
-            try { value = Math.clamp(Integer.parseInt(text), min, max); }
-            catch (NumberFormatException e) { value = fallback; }
-        }
-    }
-    public static void load(MinecraftServer server) {
-        var file = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig/endercompass.properties");
-        var properties = new Properties();
+    public static final int DEFAULT_COMPASS_DURABILITY = 128, DEFAULT_RECOVERY_DURABILITY = 192;
+    private static int maxAnchors = 8, bannerRadius = 2;
+    public record Value(IntSupplier supplier) { public int get() { return supplier.getAsInt(); } }
+    public static final Value MAX_ANCHORS = new Value(() -> maxAnchors);
+    public static final Value BANNER_RADIUS = new Value(() -> bannerRadius);
+    public static void load() {
+        var file = FabricLoader.getInstance().getConfigDir().resolve("endercompass.properties");
+        Properties properties = new Properties();
         try {
-            if (Files.exists(file)) try (var in = Files.newInputStream(file)) { properties.load(in); }
-            else {
+            if (Files.exists(file)) {
+                try (var in = Files.newInputStream(file)) { properties.load(in); }
+                maxAnchors = number(properties.getProperty("maxAnchors"), 8, 1, 64);
+                bannerRadius = number(properties.getProperty("bannerRadius"), 2, 1, 8);
+            } else {
                 Files.createDirectories(file.getParent());
-                properties.setProperty("memory.maxAnchors", "8");
-                properties.setProperty("memory.bannerRadius", "2");
+                properties.setProperty("maxAnchors", "8"); properties.setProperty("bannerRadius", "2");
                 try (var out = Files.newOutputStream(file)) { properties.store(out, "Ender Compass server settings"); }
             }
-        } catch (java.io.IOException e) { org.slf4j.LoggerFactory.getLogger("endercompass").warn("Could not read server settings", e); }
-        MAX_ANCHORS.load(properties.getProperty("memory.maxAnchors", "8"));
-        BANNER_RADIUS.load(properties.getProperty("memory.bannerRadius", "2"));
+        } catch (java.io.IOException e) { org.slf4j.LoggerFactory.getLogger("endercompass").warn("Unable to load {}", file, e); }
+    }
+    private static int number(String value, int fallback, int min, int max) {
+        try { return Math.clamp(Integer.parseInt(value), min, max); }
+        catch (NumberFormatException e) { return fallback; }
     }
     private ServerConfig() {}
 }

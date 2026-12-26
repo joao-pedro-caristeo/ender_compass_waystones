@@ -39,7 +39,7 @@ public final class TeleportChannelService {
         if (memory == null || memory.activeAnchor().isEmpty()) return fail(player, "message.endercompass.no_active");
         AnchorData anchor = memory.anchors().stream().filter(a -> a.id().equals(memory.activeAnchor().get())).findFirst().orElse(null);
         if (anchor == null) return false;
-        boolean cross = !anchor.dimension().equals(player.level().dimension().identifier());
+        boolean cross = !anchor.dimension().equals(player.level().dimension().location());
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
         if (player.getCooldowns().isOnCooldown(stack)) return fail(player, "message.endercompass.cooldown");
