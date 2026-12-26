@@ -31,7 +31,7 @@ def fix(s, path):
     if v < (1, 21, 10) and '/forge-' in path:
         s = s.replace('event.player()', 'event.player')
     if v < (1, 21, 5):
-        s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected')
+        s = s.replace('getInventory().getSelectedSlot()', 'getInventory().selected').replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)')
     if v < (1, 21):
         s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
         s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
