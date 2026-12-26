@@ -382,7 +382,7 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
 
     private static ItemStack bannerItem(int colorId) {
         ResourceLocation bannerId = new ResourceLocation(DyeColor.byId(colorId).getName() + "_banner");
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(bannerId));
+        return new ItemStack(BuiltInRegistries.ITEM.get(bannerId));
     }
 
     private void renderFuel(GuiGraphics g) {

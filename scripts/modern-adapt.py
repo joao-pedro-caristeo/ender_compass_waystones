@@ -45,7 +45,7 @@ def fix(s, path):
         s = s.replace('player.getCooldowns().getCooldownGroup(stack)', 'stack.getItem()')
         s = s.replace('java.util.Set.of(), player.getYRot(), player.getXRot(), false)', 'java.util.Set.of(), player.getYRot(), player.getXRot())')
         s = re.sub(r'hurtServer\([^,]+, ', 'hurt(', s)
-        s = s.replace('g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, ', 'g.blitSprite(')
+        s = s.replace('g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, ', 'g.blitSprite(').replace('BuiltInRegistries.ITEM.getValue(', 'BuiltInRegistries.ITEM.get(')
     if v < (1, 21):
         s = s.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
         s = s.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
@@ -67,7 +67,7 @@ for loader in ('neoforge', 'forge', 'fabric'):
             s2 = fix(s, p)
             if s2 != s: open(p, 'w', encoding='utf-8').write(s2)
 ROOT = os.path.join(T, '..', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass')
-if (1, 21) <= v < (1, 21, 5):
+if v < (1, 21, 5):
     for loader in ('neoforge', 'forge', 'fabric'):
         p = os.path.join(T, f'{loader}-{mc}', 'src', 'main', 'java', 'dev', 'joaopvilela', 'endercompass', 'anchor', 'AnchorSavedData.java')
         if os.path.isfile(p): open(p, 'w').write(open(os.path.join(ROOT, 'anchor', 'AnchorSavedData.java')).read().replace('AnchorSavedData::load), NAME)', 'AnchorSavedData::load, null), NAME)'))
