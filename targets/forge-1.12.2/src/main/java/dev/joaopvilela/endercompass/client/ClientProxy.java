@@ -50,7 +50,7 @@ public final class ClientProxy extends EnderCompass.CommonProxy {
         ItemStack stack = event.getItemStack();
         if (!Logic.isCompass(stack)) return;
         if (!Memory.has(stack) || Memory.anchors(stack).isEmpty()) {
-            event.getToolTip().add(TextFormatting.GRAY + I18n.format("tooltip.endercompass.empty"));
+            event.getToolTip().add(TextFormatting.GRAY + I18n.format("tooltip.endercompass.empty_banner"));
             return;
         }
         event.getToolTip().add(I18n.format("tooltip.endercompass.destinations", Memory.anchors(stack).size(), EnderCompass.Settings.maxAnchors));

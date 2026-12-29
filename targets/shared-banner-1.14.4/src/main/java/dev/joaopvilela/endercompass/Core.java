@@ -135,7 +135,7 @@ public final class Core {
     public static void tooltip(ItemStack stack, List<Component> lines) {
         if (!isCompass(stack)) return;
         if (!Memory.has(stack) || Memory.anchors(stack).isEmpty()) {
-            lines.add(new TranslatableComponent("tooltip.endercompass.empty").withStyle(ChatFormatting.GRAY));
+            lines.add(new TranslatableComponent("tooltip.endercompass.empty_banner").withStyle(ChatFormatting.GRAY));
             return;
         }
         lines.add(new TranslatableComponent("tooltip.endercompass.destinations", Memory.anchors(stack).size(), Memory.MAX_ANCHORS));

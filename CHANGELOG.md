@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (in progress, not released)
+
+Fixed
+- German, Spanish, French, Italian, Japanese, Korean, European Portuguese, Russian and Chinese now show every text of the new screens, the dimension names and the Banner messages, instead of English.
+- On 1.12.2, 1.14.4 and 1.15.2 an empty Compass now says it saves named Banners, not Lodestones.
+
 ## 1.2.0
 
 New

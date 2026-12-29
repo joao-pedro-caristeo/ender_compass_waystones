@@ -58,4 +58,5 @@
   ,"status.endercompass.dimension_unavailable": "Dimensão indisponível"
   ,"message.endercompass.banner_name_required": "Dê um nome ao Banner na Bigorna primeiro"
   ,"message.endercompass.banner_hint": "Shift + clique direito num Banner com nome usando a Bússola"
+  ,"tooltip.endercompass.empty_banner": "Pode memorizar Banners nomeados."
 }
