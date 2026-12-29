@@ -1,0 +1,5 @@
+bb8ce1d017c71255df7d0b2735d1e6589b39d662b66b20e25560c5f514a06638  endercompass-fabric-1.14.4-1.2.0.jar
+1f3663c32d91dfdf04f2b522b6d36b130abe6bb9203f8b6273b756aa817db24b  endercompass-fabric-1.15.2-1.2.0.jar
+7637338dcf97c7bf0026e9abe436c59e1b846ac37d1d346a179c572cb6271561  endercompass-forge-1.12.2-1.2.0.jar
+7ab4849b52694f6f36efa31c054efe6f47edd52c323190e28a596756289d031a  endercompass-forge-1.14.4-1.2.0.jar
+c484fc41147ebcae45b80aea491b9dba5c6d7bef3ea2afdac37a615ef3aec2b7  endercompass-forge-1.15.2-1.2.0.jar

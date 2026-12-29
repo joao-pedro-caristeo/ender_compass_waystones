@@ -1,0 +1,6 @@
+FILES.txt
+endercompass-fabric-1.14.4-1.2.0.jar
+endercompass-fabric-1.15.2-1.2.0.jar
+endercompass-forge-1.12.2-1.2.0.jar
+endercompass-forge-1.14.4-1.2.0.jar
+endercompass-forge-1.15.2-1.2.0.jar
