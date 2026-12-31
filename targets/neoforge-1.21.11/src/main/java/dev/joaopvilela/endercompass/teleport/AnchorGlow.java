@@ -11,21 +11,21 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * The enchantment glint on a saved destination block. A vanilla item display of the same block,
  * with the glint switched on, sits over it at full brightness. No client code, so every loader shares it.
  */
 public final class AnchorGlow {
-    private static final String TAG = "endercompass_glow";
-    /** Glint overlays wanted now: dimension and block -> game tick when it ends. */
-    private static final Map<String, Long> GLINTS = new HashMap<>();
+    /** Overlay entities carry this in the high half of their UUID; the low half encodes dimension and block. */
+    private static final long MARK = 0x45434F4D50415353L;
+    /** Glint overlays wanted now: overlay UUID -> game tick when it ends. */
+    private static final Map<UUID, Long> GLINTS = new HashMap<>();
 
     /** The moment a block is saved: 1.5 s of glint, glyphs and the enchanting sound. */
     public static void burst(ServerLevel level, BlockPos pos) {
@@ -55,34 +55,32 @@ public final class AnchorGlow {
         }
     }
 
-    private static String key(ServerLevel level, BlockPos pos) { return level.dimension() + "@" + pos.asLong(); }
+    private static UUID id(ServerLevel level, BlockPos pos) { return new UUID(MARK, pos.asLong() * 31 + level.dimension().toString().hashCode()); }
 
     private static void glint(ServerLevel level, BlockPos pos, int ticks) {
-        String key = key(level, pos);
+        UUID id = id(level, pos);
         long until = level.getGameTime() + ticks;
-        Long current = GLINTS.get(key);
-        GLINTS.put(key, current == null ? until : Math.max(current, until));
-        if (!find(level, pos).isEmpty()) return;
+        Long current = GLINTS.get(id);
+        GLINTS.put(id, current == null ? until : Math.max(current, until));
+        if (level.getEntity(id) != null) return;
         String block = level.getBlockState(pos).is(Blocks.RESPAWN_ANCHOR) ? "respawn_anchor" : "lodestone";
         String command = String.format(Locale.ROOT, "summon minecraft:item_display %.2f %.2f %.2f {item:{id:\"minecraft:%s\",count:1,"
                 + "components:{\"minecraft:enchantment_glint_override\":true}},brightness:{sky:15,block:15},"
                 + "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1.01f,1.01f,1.01f]},"
-                + "Tags:[\"%s\"]}", pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, block, TAG);
+                + "UUID:[I;%d,%d,%d,%d]}", pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5, block,
+                (int) (id.getMostSignificantBits() >> 32), (int) id.getMostSignificantBits(),
+                (int) (id.getLeastSignificantBits() >> 32), (int) id.getLeastSignificantBits());
         var server = level.getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withLevel(level).withSuppressedOutput(), command);
-    }
-
-    private static List<Display.ItemDisplay> find(ServerLevel level, BlockPos pos) {
-        return level.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(pos).inflate(.1), e -> e.getTags().contains(TAG));
     }
 
     /** Removes overlays whose time ran out, and any left from an earlier session. */
     private static void sweep(ServerLevel level, ServerPlayer player) {
         long now = level.getGameTime();
-        for (Display.ItemDisplay e : level.getEntitiesOfClass(Display.ItemDisplay.class, player.getBoundingBox().inflate(64), d -> d.getTags().contains(TAG))) {
-            String key = key(level, e.blockPosition());
-            Long until = GLINTS.get(key);
-            if (until == null || until <= now) { e.discard(); GLINTS.remove(key); }
+        for (Display.ItemDisplay e : level.getEntitiesOfClass(Display.ItemDisplay.class, player.getBoundingBox().inflate(64),
+                d -> d.getUUID().getMostSignificantBits() == MARK)) {
+            Long until = GLINTS.get(e.getUUID());
+            if (until == null || until <= now) { e.discard(); GLINTS.remove(e.getUUID()); }
         }
     }
 
