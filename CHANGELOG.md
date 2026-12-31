@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.2.1 (in progress, not released)
+## 1.3.0 (in progress, not released)
+
+New
+- Teleport loading. While the teleport channels, purple portal waves close in from the edges of the screen and end in a flash as you arrive. Press Esc to cancel.
+- Glowing destinations. Saving a Lodestone, Respawn Anchor or named Banner sends enchantment glyphs and sparkles into it, like an enchanting table. While you hold the Compass, its active destination keeps a faint glow, so you can find it nearby.
+
+Changed
+- The Compass screen now stays open while the teleport channels, instead of closing.
 
 Fixed
 - German, Spanish, French, Italian, Japanese, Korean, European Portuguese, Russian and Chinese now show every text of the new screens, the dimension names and the Banner messages, instead of English.

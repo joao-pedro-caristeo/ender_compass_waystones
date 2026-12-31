@@ -17,7 +17,7 @@ import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
 
-@Mod(modid = EnderCompass.ID, name = "Ender Compass Waystones", version = "1.1.1", acceptedMinecraftVersions = "[1.12.2]")
+@Mod(modid = EnderCompass.ID, name = "Ender Compass Waystones", version = "1.3.0", acceptedMinecraftVersions = "[1.12.2]")
 public final class EnderCompass {
     public static final String ID = "endercompass";
     public static final SimpleNetworkWrapper NET = NetworkRegistry.INSTANCE.newSimpleChannel(ID);

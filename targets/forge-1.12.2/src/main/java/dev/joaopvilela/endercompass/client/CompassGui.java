@@ -151,8 +151,19 @@ public final class CompassGui extends GuiContainer {
 
     // ------------------------------------------------------------------ drawing
 
+    // ------------------------------------------------------------------ channel
+
+    private final PortalFx portal = new PortalFx();
+    private boolean channeling() { return menu.channelTotal() > 0; }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException {
+        if (!channeling()) super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override
     public void drawScreen(int mouseX, int mouseY, float partial) {
+        if (channeling()) { portal.draw((x1, y1, x2, y2, c) -> drawRect(x1, y1, x2, y2, c), width, height, menu.channelLeft(), menu.channelTotal()); return; }
         drawDefaultBackground();
         super.drawScreen(mouseX, mouseY, partial);
         renderHoveredToolTip(mouseX, mouseY);

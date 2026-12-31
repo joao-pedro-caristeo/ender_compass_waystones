@@ -32,6 +32,8 @@ public final class CompassMenu extends AbstractContainerMenu {
     private final boolean management;
     private java.util.Optional<GlobalPos> deathLocation;
     private final SimpleContainer internal = new SimpleContainer(INTERNAL_SLOTS);
+    /** Channel progress for the screen: ticks left, total ticks. */
+    private final net.minecraft.world.inventory.ContainerData channel;
 
     private record Opening(int slot, boolean management, java.util.Optional<GlobalPos> death) {}
     private static Opening readOpening(FriendlyByteBuf data) {
@@ -49,6 +51,13 @@ public final class CompassMenu extends AbstractContainerMenu {
         this.compassSlot = slot;
         this.management = management;
         this.deathLocation = deathLocation;
+        this.channel = inventory.player.level.isClientSide ? new net.minecraft.world.inventory.SimpleContainerData(2)
+                : new net.minecraft.world.inventory.ContainerData() {
+                    @Override public int get(int index) { return index == 0 ? dev.joaopvilela.endercompass.teleport.TeleportChannelService.remaining(inventory.player) : dev.joaopvilela.endercompass.teleport.TeleportChannelService.total(inventory.player); }
+                    @Override public void set(int index, int value) {}
+                    @Override public int getCount() { return 2; }
+                };
+        addDataSlots(channel);
         CompassMemory memory = ModComponents.memory(stack());
         this.stackId = memory == null ? new UUID(0, 0) : memory.stackId();
         if (memory != null) {
@@ -83,6 +92,9 @@ public final class CompassMenu extends AbstractContainerMenu {
         };
     }
     public boolean management() { return management; }
+    public UUID stackId() { return stackId; }
+    public int channelLeft() { return channel.get(0); }
+    public int channelTotal() { return channel.get(1); }
     public ItemStack stack() { return inventory.getItem(compassSlot); }
     public CompassMemory memory() { return ModComponents.memory(stack()); }
     public boolean hasEchoCompass() { return true; }

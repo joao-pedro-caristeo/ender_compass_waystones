@@ -19,7 +19,7 @@
   ,"message.endercompass.fuel_missing": "연료가 부족합니다."
   ,"message.endercompass.durability_missing": "나침반이 너무 손상되었습니다."
   ,"message.endercompass.cooldown": "나침반이 재충전 중입니다."
-  ,"message.endercompass.channeling": "순간이동을 시전 중..."
+  ,"message.endercompass.channeling": "순간이동을 시전 중... Esc로 취소."
   ,"message.endercompass.cancelled": "순간이동 시전이 취소되었습니다."
   ,"message.endercompass.signal_lost": "신호가 끊겼습니다."
   ,"message.endercompass.unsafe": "앵커 근처에서 안전한 도착 지점을 찾지 못했습니다."

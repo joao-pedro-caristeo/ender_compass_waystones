@@ -96,6 +96,7 @@ public final class Core {
         Memory.Anchor anchor = new Memory.Anchor(id, dim, pos.immutable(), bannerName(banner), banner.getBaseColor(() -> state).getId(), Memory.VALID);
         if (existing >= 0) anchors.set(existing, anchor); else anchors.add(anchor);
         Memory.setAnchors(stack, anchors);
+        glowBurst((ServerLevel) level, pos);
         if (existing < 0) {
             if (!creative) player.giveExperienceLevels(-xp);
             stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));
@@ -121,6 +122,7 @@ public final class Core {
     public static void tick(ServerPlayer player) {
         Deaths.watch(player);
         if (!player.isAlive()) return;
+        glowHold(player);
         tickChannel(player);
         int[] death = Deaths.get(player);
         if (death == null || death[0] != dim(player) || player.distanceToSqr(death[1] + .5, death[2], death[3] + .5) > 9) return;
@@ -148,12 +150,38 @@ public final class Core {
         if (player.containerMenu instanceof CompassMenu) ((CompassMenu) player.containerMenu).button(player, id);
     }
 
+    // ------------------------------------------------------------------ destination glow
+
+    /** The moment a Banner is saved: enchantment glyphs and sparkles, like an enchanting table. */
+    static void glowBurst(ServerLevel level, BlockPos pos) {
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, pos.getX() + .5, pos.getY() + 1.6, pos.getZ() + .5, 70, 0, 0, 0, 1.2);
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5, 16, .4, .4, .4, .02);
+        level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1f, 1.2f);
+    }
+
+    /** While a player holds the Compass, its active Banner keeps a faint glow. */
+    static void glowHold(ServerPlayer player) {
+        if (player.tickCount % 10 != 0) return;
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (!isCompass(stack) || !Memory.has(stack)) continue;
+            Memory.Anchor a = find(stack, Memory.active(stack));
+            if (a == null || a.dim != dim(player)) continue;
+            BlockPos pos = a.pos;
+            if (player.distanceToSqr(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 48 * 48) continue;
+            ServerLevel level = (ServerLevel) player.level;
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT, pos.getX() + .5, pos.getY() + 1.6, pos.getZ() + .5, 4, 0, 0, 0, 1.0);
+            if (player.tickCount % 40 == 0) level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5, 1, .35, .35, .35, .01);
+            return;
+        }
+    }
+
     // ------------------------------------------------------------------ teleport channel
 
     private static final class Session {
-        final UUID stack; final int dim; final double x, y, z; final long finish; final UUID anchor; final boolean death;
-        Session(UUID stack, int dim, double x, double y, double z, long finish, UUID anchor, boolean death) {
-            this.stack = stack; this.dim = dim; this.x = x; this.y = y; this.z = z; this.finish = finish; this.anchor = anchor; this.death = death;
+        final UUID stack; final int dim; final double x, y, z; final long finish; final int total; final UUID anchor; final boolean death;
+        Session(UUID stack, int dim, double x, double y, double z, long finish, int total, UUID anchor, boolean death) {
+            this.stack = stack; this.dim = dim; this.x = x; this.y = y; this.z = z; this.finish = finish; this.total = total; this.anchor = anchor; this.death = death;
         }
     }
 
@@ -184,9 +212,9 @@ public final class Core {
         }
         String blocked = blocker(player, stack, targetDim);
         if (blocked != null) { say(player, blocked, Memory.chorus(stack)); return; }
-        long finish = player.level.getGameTime() + (targetDim != dim(player) ? 100 : 60);
-        ACTIVE.put(player.getUUID(), new Session(Memory.stackId(stack), dim(player), x(player), y(player), z(player), finish, anchor, death));
-        player.closeContainer();
+        int total = targetDim != dim(player) ? 100 : 60;
+        long finish = player.level.getGameTime() + total;
+        ACTIVE.put(player.getUUID(), new Session(Memory.stackId(stack), dim(player), x(player), y(player), z(player), finish, total, anchor, death));
         say(player, "message.endercompass.channeling");
     }
 
@@ -205,12 +233,23 @@ public final class Core {
     }
 
     static void cancel(ServerPlayer player, boolean tell) {
-        if (ACTIVE.remove(player.getUUID()) != null && tell) say(player, "message.endercompass.cancelled");
+        if (ACTIVE.remove(player.getUUID()) == null) return;
+        if (player.containerMenu instanceof CompassMenu) player.closeContainer();
+        if (tell) say(player, "message.endercompass.cancelled");
     }
+
+    /** Ticks left in the player's channel, 0 when none. */
+    public static int remaining(Player player) {
+        Session s = ACTIVE.get(player.getUUID());
+        return s == null ? 0 : (int) Math.max(1, s.finish - player.level.getGameTime());
+    }
+    public static int total(Player player) { Session s = ACTIVE.get(player.getUUID()); return s == null ? 0 : s.total; }
 
     private static void tickChannel(ServerPlayer player) {
         Session s = ACTIVE.get(player.getUUID());
         if (s == null) return;
+        // The channel runs inside the Compass screen: closing it (Esc) cancels.
+        if (!(player.containerMenu instanceof CompassMenu) || !s.stack.equals(((CompassMenu) player.containerMenu).stackId())) { cancel(player, true); return; }
         ItemStack stack = stackById(player, s.stack);
         long now = player.level.getGameTime();
         if (player.isPassenger() || stack.isEmpty() || dim(player) != s.dim || now > s.finish + 40
@@ -220,6 +259,7 @@ public final class Core {
     }
 
     private static void complete(ServerPlayer player, ItemStack stack, Session s) {
+        if (player.containerMenu instanceof CompassMenu) player.closeContainer();
         int dim; BlockPos target;
         if (s.death) {
             int[] d = Deaths.get(player);

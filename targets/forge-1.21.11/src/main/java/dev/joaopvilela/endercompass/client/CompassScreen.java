@@ -446,7 +446,19 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
         }
     }
 
+    // ---------------------------------------------------------------- channel
+
+    private final PortalFx portal = new PortalFx();
+    private boolean channeling() { return menu.channelTotal() > 0; }
+    @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        return channeling() || super.mouseClicked(event, doubleClick);
+    }
+    @Override public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partial) {
+        if (!channeling()) super.renderBackground(g, mouseX, mouseY, partial);
+    }
+
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        if (channeling()) { portal.draw(g::fill, width, height, menu.channelLeft(), menu.channelTotal()); return; }
         super.render(g, mouseX, mouseY, partialTick);
         if (menu.management()) renderFuelTooltips(g, mouseX, mouseY);
         else renderRowTooltip(g, mouseX, mouseY);

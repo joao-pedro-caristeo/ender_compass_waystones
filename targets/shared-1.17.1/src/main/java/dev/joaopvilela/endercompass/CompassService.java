@@ -176,6 +176,7 @@ public final class CompassService {
                 level.dimension().location(), pos.immutable(), name, b.getBaseColor().getId(),
                 level.getGameTime(), AnchorData.Status.VALID, respawn ? state.getValue(RespawnAnchorBlock.CHARGE) : -1);
         ModComponents.setMemory(stack, before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
+        dev.joaopvilela.endercompass.teleport.AnchorGlow.burst(level, pos);
         if (!known) {
             if (!player.isCreative()) player.giveExperienceLevels(-xpCost);
             stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand));

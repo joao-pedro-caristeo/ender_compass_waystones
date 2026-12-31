@@ -24,7 +24,7 @@ import java.util.UUID;
 
 /** Tick-driven server channel. Resources are committed only after final validation. */
 public final class TeleportChannelService {
-    private record Session(UUID stackId, ResourceKey<net.minecraft.world.level.Level> origin, double x, double y, double z, long finish, UUID anchorId, GlobalPos deathLocation) {}
+    private record Session(UUID stackId, ResourceKey<net.minecraft.world.level.Level> origin, double x, double y, double z, long finish, int total, UUID anchorId, GlobalPos deathLocation) {}
     private static final Map<UUID, Session> ACTIVE = new HashMap<>();
 
     public static boolean start(Player raw, ItemStack stack, UUID stackId) {
@@ -37,8 +37,8 @@ public final class TeleportChannelService {
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return fail(player, "message.endercompass.cooldown");
-        ACTIVE.put(player.getUUID(), new Session(stackId, player.level.dimension(), player.getX(), player.getY(), player.getZ(), player.level.getGameTime() + (cross ? 100 : 60), anchor.id(), null));
-        player.closeContainer(); player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
+        ACTIVE.put(player.getUUID(), new Session(stackId, player.level.dimension(), player.getX(), player.getY(), player.getZ(), player.level.getGameTime() + (cross ? 100 : 60), cross ? 100 : 60, anchor.id(), null));
+        player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
     }
     public static boolean startDeath(Player raw, ItemStack stack, UUID stackId) {
         if (!(raw instanceof ServerPlayer player) || ACTIVE.containsKey(player.getUUID()) || player.getLastDeathLocation().isEmpty() || player.isPassenger()) return false;
@@ -49,11 +49,14 @@ public final class TeleportChannelService {
         if (memory.pearls() < 1 || cross && memory.chorus() < 8) return fail(player, "message.endercompass.fuel_missing");
         if (stack.getMaxDamage() - stack.getDamageValue() < (cross ? 4 : 1)) return fail(player, "message.endercompass.durability_missing");
         if (player.getCooldowns().isOnCooldown(stack.getItem())) return fail(player, "message.endercompass.cooldown");
-        ACTIVE.put(player.getUUID(), new Session(stackId, player.level.dimension(), player.getX(), player.getY(), player.getZ(), player.level.getGameTime() + (cross ? 100 : 60), null, deathLocation));
-        player.closeContainer(); player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
+        ACTIVE.put(player.getUUID(), new Session(stackId, player.level.dimension(), player.getX(), player.getY(), player.getZ(), player.level.getGameTime() + (cross ? 100 : 60), cross ? 100 : 60, null, deathLocation));
+        player.displayClientMessage(Component.translatable("message.endercompass.channeling"), true); return true;
     }
     public static void tick(ServerPlayer player) {
+        AnchorGlow.hold(player);
         Session session = ACTIVE.get(player.getUUID()); if (session == null) return;
+        // The channel runs inside the Compass screen: closing it (Esc) cancels.
+        if (!(player.containerMenu instanceof dev.joaopvilela.endercompass.menu.CompassMenu menu) || !menu.stackId().equals(session.stackId())) { cancel(player); return; }
         ItemStack stack = find(player, session.stackId());
         if (!player.isAlive() || player.isPassenger() || stack.isEmpty() || player.level.dimension() != session.origin()
                 || player.distanceToSqr(session.x(), session.y(), session.z()) > 4.0) { cancel(player); return; }
@@ -61,6 +64,7 @@ public final class TeleportChannelService {
         if (player.level.getGameTime() >= session.finish()) { ACTIVE.remove(player.getUUID()); complete(player, stack, session); }
     }
     private static void complete(ServerPlayer player, ItemStack stack, Session session) {
+        if (player.containerMenu instanceof dev.joaopvilela.endercompass.menu.CompassMenu) player.closeContainer();
         if (player.getCooldowns().isOnCooldown(stack.getItem())) { fail(player, "message.endercompass.cooldown"); return; }
         if (session.deathLocation() != null) { completeDeath(player, stack, session.deathLocation()); return; }
         CompassMemory memory = ModComponents.memory(stack); if (memory == null || !memory.activeAnchor().filter(session.anchorId()::equals).isPresent()) return;
@@ -106,7 +110,16 @@ public final class TeleportChannelService {
         var memory = ModComponents.memory(offhand);
         return memory != null && memory.stackId().equals(id) ? offhand : ItemStack.EMPTY;
     }
-    private static void cancel(ServerPlayer p) { ACTIVE.remove(p.getUUID()); p.displayClientMessage(Component.translatable("message.endercompass.cancelled"), true); }
+    /** Ticks left in the player's channel, 0 when none. */
+    public static int remaining(Player player) {
+        Session s = ACTIVE.get(player.getUUID());
+        return s == null ? 0 : (int) Math.max(1, s.finish() - player.level.getGameTime());
+    }
+    public static int total(Player player) { Session s = ACTIVE.get(player.getUUID()); return s == null ? 0 : s.total(); }
+    private static void cancel(ServerPlayer p) {
+        ACTIVE.remove(p.getUUID());
+        if (p.containerMenu instanceof dev.joaopvilela.endercompass.menu.CompassMenu) p.closeContainer();
+        p.displayClientMessage(Component.translatable("message.endercompass.cancelled"), true); }
     public static void cancel(Player player) { if (player instanceof ServerPlayer server && ACTIVE.containsKey(server.getUUID())) cancel(server); }
     private static boolean fail(ServerPlayer p, String key) { p.displayClientMessage(Component.translatable(key), true); return false; }
     private TeleportChannelService() {}

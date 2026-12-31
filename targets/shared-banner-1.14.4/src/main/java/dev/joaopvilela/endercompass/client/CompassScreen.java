@@ -135,7 +135,16 @@ public final class CompassScreen extends AbstractContainerScreen<CompassMenu> {
 
     // ------------------------------------------------------------------ drawing
 
+    // ------------------------------------------------------------------ channel
+
+    private final PortalFx portal = new PortalFx();
+    private boolean channeling() { return menu.channelTotal() > 0; }
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        return channeling() || super.mouseClicked(mouseX, mouseY, button);
+    }
+
     @Override public void render(int mouseX, int mouseY, float partial) {
+        if (channeling()) { portal.draw((x1, y1, x2, y2, c) -> fill(x1, y1, x2, y2, c), width, height, menu.channelLeft(), menu.channelTotal()); return; }
         renderBackground();
         super.render(mouseX, mouseY, partial);
         renderTooltip(mouseX, mouseY);

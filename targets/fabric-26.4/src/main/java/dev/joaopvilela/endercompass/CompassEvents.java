@@ -158,6 +158,7 @@ public final class CompassEvents {
                 level.dimension().identifier(), pos.immutable(), b.getName().getString(), b.getBaseColor().getId(),
                 level.getGameTime(), AnchorData.Status.VALID, respawn ? state.getValue(RespawnAnchorBlock.CHARGE) : -1);
         stack.set(ModComponents.MEMORY.get(), before.withAnchor(anchor, ServerConfig.MAX_ANCHORS.get()));
+        dev.joaopvilela.endercompass.teleport.AnchorGlow.burst(level, pos);
         if (!known) {
             if (!player.hasInfiniteMaterials()) player.giveExperienceLevels(-xpCost);
             stack.hurtAndBreak(1, level, (net.minecraft.server.level.ServerPlayer) player, ignored -> {});

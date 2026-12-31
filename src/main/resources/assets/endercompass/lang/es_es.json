@@ -19,7 +19,7 @@
   ,"message.endercompass.fuel_missing": "Combustible insuficiente."
   ,"message.endercompass.durability_missing": "El Compass está demasiado dañado."
   ,"message.endercompass.cooldown": "El Compass se está recargando."
-  ,"message.endercompass.channeling": "Canalizando teletransporte..."
+  ,"message.endercompass.channeling": "Canalizando teletransporte... Esc para cancelar."
   ,"message.endercompass.cancelled": "Canalización del teletransporte cancelada."
   ,"message.endercompass.signal_lost": "Señal perdida."
   ,"message.endercompass.unsafe": "No se encontró un lugar seguro cerca del ancla."

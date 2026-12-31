@@ -19,7 +19,7 @@
   ,"message.endercompass.fuel_missing": "Недостаточно топлива."
   ,"message.endercompass.durability_missing": "Компас слишком повреждён."
   ,"message.endercompass.cooldown": "Компас перезаряжается."
-  ,"message.endercompass.channeling": "Каналирование телепортации..."
+  ,"message.endercompass.channeling": "Каналирование телепортации... Esc — отмена."
   ,"message.endercompass.cancelled": "Каналирование телепортации отменено."
   ,"message.endercompass.signal_lost": "Сигнал потерян."
   ,"message.endercompass.unsafe": "Безопасное место прибытия рядом с якорем не найдено."

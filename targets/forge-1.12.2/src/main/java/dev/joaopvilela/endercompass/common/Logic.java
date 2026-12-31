@@ -120,6 +120,7 @@ public final class Logic {
         Memory.Anchor anchor = new Memory.Anchor(id, dim, event.getPos().toImmutable(), banner.getName(), bannerColor(banner), Memory.VALID);
         if (existing >= 0) anchors.set(existing, anchor); else anchors.add(anchor);
         Memory.setAnchors(stack, anchors);
+        glowBurst((WorldServer) world, event.getPos());
         if (existing < 0) {
             if (!player.capabilities.isCreativeMode) player.addExperienceLevel(-xp);
             stack.damageItem(1, player);
@@ -158,6 +159,7 @@ public final class Logic {
     public void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof EntityPlayerMP)) return;
         EntityPlayerMP player = (EntityPlayerMP) event.player;
+        glowHold(player);
         tickChannel(player);
         int[] death = lastDeath(player);
         if (death == null || death[0] != player.dimension || player.getDistanceSq(death[1] + .5, death[2], death[3] + .5) > 9) return;
@@ -172,9 +174,9 @@ public final class Logic {
     // ------------------------------------------------------------------ teleport channel
 
     private static final class Session {
-        final UUID stack; final int dim; final double x, y, z; final long finish; final UUID anchor; final boolean death;
-        Session(UUID stack, int dim, double x, double y, double z, long finish, UUID anchor, boolean death) {
-            this.stack = stack; this.dim = dim; this.x = x; this.y = y; this.z = z; this.finish = finish; this.anchor = anchor; this.death = death;
+        final UUID stack; final int dim; final double x, y, z; final long finish; final int total; final UUID anchor; final boolean death;
+        Session(UUID stack, int dim, double x, double y, double z, long finish, int total, UUID anchor, boolean death) {
+            this.stack = stack; this.dim = dim; this.x = x; this.y = y; this.z = z; this.finish = finish; this.total = total; this.anchor = anchor; this.death = death;
         }
     }
 
@@ -205,9 +207,9 @@ public final class Logic {
         }
         String blocked = blocker(player, stack, targetDim);
         if (blocked != null) { say(player, blocked, Memory.chorus(stack)); return; }
-        long finish = player.world.getTotalWorldTime() + (targetDim != player.dimension ? 100 : 60);
-        ACTIVE.put(player.getUniqueID(), new Session(Memory.stackId(stack), player.dimension, player.posX, player.posY, player.posZ, finish, anchor, death));
-        player.closeScreen();
+        int total = targetDim != player.dimension ? 100 : 60;
+        long finish = player.world.getTotalWorldTime() + total;
+        ACTIVE.put(player.getUniqueID(), new Session(Memory.stackId(stack), player.dimension, player.posX, player.posY, player.posZ, finish, total, anchor, death));
         say(player, "message.endercompass.channeling");
     }
 
@@ -226,12 +228,47 @@ public final class Logic {
     }
 
     static void cancel(EntityPlayerMP player, boolean tell) {
-        if (ACTIVE.remove(player.getUniqueID()) != null && tell) say(player, "message.endercompass.cancelled");
+        if (ACTIVE.remove(player.getUniqueID()) == null) return;
+        if (player.openContainer instanceof CompassContainer) player.closeScreen();
+        if (tell) say(player, "message.endercompass.cancelled");
+    }
+
+    /** Ticks left in the player's channel, 0 when none. */
+    public static int remaining(EntityPlayer player) {
+        Session s = ACTIVE.get(player.getUniqueID());
+        return s == null ? 0 : (int) Math.max(1, s.finish - player.world.getTotalWorldTime());
+    }
+    public static int total(EntityPlayer player) { Session s = ACTIVE.get(player.getUniqueID()); return s == null ? 0 : s.total; }
+
+    /** The moment a Banner is saved: enchantment glyphs and sparkles, like an enchanting table. */
+    static void glowBurst(WorldServer world, BlockPos pos) {
+        world.spawnParticle(net.minecraft.util.EnumParticleTypes.ENCHANTMENT_TABLE, pos.getX() + .5, pos.getY() + 1.6, pos.getZ() + .5, 70, 0, 0, 0, 1.2);
+        world.spawnParticle(net.minecraft.util.EnumParticleTypes.END_ROD, pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5, 16, .4, .4, .4, .02);
+        world.playSound(null, pos, SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.BLOCKS, 1f, 1.2f);
+    }
+
+    /** While a player holds the Compass, its active Banner keeps a faint glow. */
+    static void glowHold(EntityPlayerMP player) {
+        if (player.ticksExisted % 10 != 0) return;
+        for (EnumHand hand : EnumHand.values()) {
+            ItemStack stack = player.getHeldItem(hand);
+            if (!isCompass(stack) || !Memory.has(stack)) continue;
+            Memory.Anchor a = find(stack, Memory.active(stack));
+            if (a == null || a.dim != player.dimension) continue;
+            BlockPos pos = a.pos;
+            if (player.getDistanceSq(pos.getX() + .5, pos.getY() + .5, pos.getZ() + .5) > 48 * 48) continue;
+            WorldServer world = (WorldServer) player.world;
+            world.spawnParticle(net.minecraft.util.EnumParticleTypes.ENCHANTMENT_TABLE, pos.getX() + .5, pos.getY() + 1.6, pos.getZ() + .5, 4, 0, 0, 0, 1.0);
+            if (player.ticksExisted % 40 == 0) world.spawnParticle(net.minecraft.util.EnumParticleTypes.END_ROD, pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5, 1, .35, .35, .35, .01);
+            return;
+        }
     }
 
     private static void tickChannel(EntityPlayerMP player) {
         Session s = ACTIVE.get(player.getUniqueID());
         if (s == null) return;
+        // The channel runs inside the Compass screen: closing it (Esc) cancels.
+        if (!(player.openContainer instanceof CompassContainer) || !s.stack.equals(((CompassContainer) player.openContainer).stackId())) { cancel(player, true); return; }
         ItemStack stack = stackById(player, s.stack);
         if (!player.isEntityAlive() || player.isRiding() || stack.isEmpty() || player.dimension != s.dim
                 || player.getDistanceSq(s.x, s.y, s.z) > 4.0) { cancel(player, true); return; }
@@ -241,6 +278,7 @@ public final class Logic {
     }
 
     private static void complete(EntityPlayerMP player, ItemStack stack, Session s) {
+        if (player.openContainer instanceof CompassContainer) player.closeScreen();
         int dim; BlockPos target;
         if (s.death) {
             int[] d = lastDeath(player);

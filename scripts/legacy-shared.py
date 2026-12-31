@@ -102,6 +102,8 @@ for d, _, files in os.walk(dst):
 
 
 def screen(s):
+    ch = '        if (channeling()) { portal.draw((x1, y1, x2, y2, c) -> g.fill(x1, y1, x2, y2, c), width, height, menu.channelLeft(), menu.channelTotal()); return; }\n'
+    s = s.replace('float partial) {\n' + ch + '        renderBackground(g);', 'float partial) {\n        renderBackground(g);')
     s = s.replace('import net.minecraft.client.gui.GuiGraphics;', 'import com.mojang.blaze3d.vertex.PoseStack;')
     s = s.replace('import net.minecraft.client.gui.components.Tooltip;\n', '')
     s = s.replace('@Override protected void renderBg(GuiGraphics g, float partial, int mouseX, int mouseY) {',
@@ -111,6 +113,7 @@ def screen(s):
     s = s.replace('super.renderLabels(g, mouseX, mouseY)', 'super.renderLabels(pose, mouseX, mouseY)')
     s = s.replace('@Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {\n        renderBackground(g);\n        super.render(g, mouseX, mouseY, partial);\n        renderTooltip(g, mouseX, mouseY);',
                   '@Override public void render(PoseStack pose, int mouseX, int mouseY, float partial) {\n        G g = new G(this, pose);\n        renderBackground(pose);\n        super.render(pose, mouseX, mouseY, partial);\n        renderTooltip(pose, mouseX, mouseY);')
+    s = s.replace('G g = new G(this, pose);\n        renderBackground(pose);', 'G g = new G(this, pose);\n' + ch + '        renderBackground(pose);')
     s = s.replace('GuiGraphics g', 'G g')
     # Button.builder(label, press).bounds(x, y, w, h).build()  ->  G.button(this, label, press, x, y, w, h, null)
     s = re.sub(r'Button\.builder\(((?:[^()]|\([^()]*\))*?), (b -> [^)]*\)?\)?)\)\s*\.bounds\(([^;]*?)\)\.build\(\)',

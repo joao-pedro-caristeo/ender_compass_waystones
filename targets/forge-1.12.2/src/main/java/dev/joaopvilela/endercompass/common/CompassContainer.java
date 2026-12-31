@@ -24,6 +24,8 @@ public final class CompassContainer extends Container {
     private final UUID stackId;
     private final InventoryBasic fuel = new InventoryBasic("fuel", false, 2);
     private boolean loading;
+    /** Channel progress for the screen: ticks left, total ticks. */
+    private int channelLeft, channelTotal, sentLeft = -1, sentTotal = -1;
 
     public CompassContainer(EntityPlayer player, int compassSlot, boolean management) {
         this.player = player;
@@ -48,6 +50,24 @@ public final class CompassContainer extends Container {
     }
 
     public ItemStack compass() { return player.inventory.getStackInSlot(compassSlot); }
+    public UUID stackId() { return stackId; }
+    public int channelLeft() { return channelLeft; }
+    public int channelTotal() { return channelTotal; }
+
+    @Override
+    public void detectAndSendChanges() {
+        super.detectAndSendChanges();
+        if (player.world.isRemote) return;
+        int left = Logic.remaining(player), total = Logic.total(player);
+        if (left == sentLeft && total == sentTotal) return;
+        for (net.minecraft.inventory.IContainerListener l : listeners) { l.sendWindowProperty(this, 0, left); l.sendWindowProperty(this, 1, total); }
+        sentLeft = left; sentTotal = total;
+    }
+
+    @Override
+    public void updateProgressBar(int id, int data) {
+        if (id == 0) channelLeft = data; else if (id == 1) channelTotal = data;
+    }
 
     private boolean sameStack(ItemStack stack) {
         return stackId != null && Logic.isCompass(stack) && Memory.has(stack) && stackId.equals(Memory.stackId(stack));

@@ -25,12 +25,21 @@ public final class CompassMenu extends AbstractContainerMenu {
     private final UUID stackId;
     private final SimpleContainer fuel = new SimpleContainer(2);
     private boolean loading;
+    /** Channel progress for the screen: ticks left, total ticks. */
+    private final net.minecraft.world.inventory.ContainerData channel;
 
     public CompassMenu(int id, Inventory inventory, int compassSlot, boolean management) {
         super(Platform.INSTANCE.menuType(), id);
         this.inventory = inventory;
         this.compassSlot = compassSlot;
         this.management = management;
+        this.channel = inventory.player.level.isClientSide ? new net.minecraft.world.inventory.SimpleContainerData(2)
+                : new net.minecraft.world.inventory.ContainerData() {
+                    @Override public int get(int index) { return index == 0 ? Core.remaining(inventory.player) : Core.total(inventory.player); }
+                    @Override public void set(int index, int value) {}
+                    @Override public int getCount() { return 2; }
+                };
+        addDataSlots(channel);
         ItemStack stack = compass();
         this.stackId = Core.isCompass(stack) && Memory.has(stack) ? Memory.stackId(stack) : null;
         loading = true;
@@ -50,6 +59,9 @@ public final class CompassMenu extends AbstractContainerMenu {
     }
 
     public ItemStack compass() { return inventory.getItem(compassSlot); }
+    public UUID stackId() { return stackId; }
+    public int channelLeft() { return channel.get(0); }
+    public int channelTotal() { return channel.get(1); }
 
     private boolean sameStack(ItemStack stack) {
         return stackId != null && Core.isCompass(stack) && Memory.has(stack) && stackId.equals(Memory.stackId(stack));

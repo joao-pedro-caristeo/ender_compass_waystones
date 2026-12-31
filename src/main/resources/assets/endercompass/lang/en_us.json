@@ -19,7 +19,7 @@
   ,"message.endercompass.fuel_missing": "Insufficient fuel."
   ,"message.endercompass.durability_missing": "The Compass is too damaged."
   ,"message.endercompass.cooldown": "The Compass is cooling down."
-  ,"message.endercompass.channeling": "Channeling teleport..."
+  ,"message.endercompass.channeling": "Channeling teleport... Esc to cancel."
   ,"message.endercompass.cancelled": "Teleport channeling cancelled."
   ,"message.endercompass.signal_lost": "Signal lost."
   ,"message.endercompass.unsafe": "No safe arrival point was found near the anchor."
