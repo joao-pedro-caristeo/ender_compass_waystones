@@ -65,7 +65,7 @@ public final class CompassMenu extends AbstractContainerMenu {
         this.compassSlot = slot;
         this.management = management;
         this.deathLocation = deathLocation;
-        this.channel = inventory.player.level().isClientSide ? new net.minecraft.world.inventory.SimpleContainerData(2)
+        this.channel = inventory.player.level().isClientSide() ? new net.minecraft.world.inventory.SimpleContainerData(2)
                 : new net.minecraft.world.inventory.ContainerData() {
                     @Override public int get(int index) { return index == 0 ? dev.joaopvilela.endercompass.teleport.TeleportChannelService.remaining(inventory.player) : dev.joaopvilela.endercompass.teleport.TeleportChannelService.total(inventory.player); }
                     @Override public void set(int index, int value) {}
