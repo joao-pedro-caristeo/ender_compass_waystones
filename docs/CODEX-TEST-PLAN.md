@@ -68,3 +68,14 @@ GIFs, 10 s or less, 960 px wide, saved as `docs/gallery/gif-*.gif`: saving a des
 ## 5. Report
 
 Write `docs/test-report-1.2.0.md` with one table: version, loader, jar file name, how it ran (Prism or dev run), the result of checks 1–10, and a notes column. Under the table, list every FAIL with the version, the steps and the log lines. Commit the report and the pictures to a new branch `test-1.2.0` and push it. Don't merge it into `main`.
+
+## 6. Version 1.3.0 (after the 1.2.0 report)
+
+Run this part only when João asks. Jars: branch `jars-1.3.0` (same names, version 1.3.0). Test one jar per loader in these versions: 1.12.2, 1.15.2, 1.16.5, 1.20.1, 1.21.1, 1.21.11 and 26.4. Repeat checks 1, 3, 6 and 7 from section 3, then:
+
+11. Teleport loading: after Teleport, the Compass screen stays open, the list disappears and purple waves grow from the four edges of the screen. Near the end the screen flashes light purple, then you arrive. Same dimension takes about 3 s, other dimension about 5 s.
+12. Esc during the waves closes the screen and cancels: "Teleport channeling cancelled.", no pearl or durability used. Clicking where the buttons were does nothing.
+13. Glow on save: saving a Lodestone (Banner on 1.12.2–1.15.2) sends purple enchantment glyphs into the block with a few white sparkles and the enchanting table sound.
+14. Glow while holding: with the Compass in either hand, the active destination gives off a few glyphs every half second when you are within 48 blocks. None when you hold something else, or when the destination is in another dimension.
+
+Record a GIF of 11 and of 13 at 1920x1080 for the gallery (`docs/gallery/08-teleport-loading.gif`, `09-lodestone-glow.gif`). Write `docs/test-report-1.3.0.md` with checks 1, 3, 6, 7 and 11–14 and push it to a new branch `test-1.3.0`. Don't publish, send or delete anything.
