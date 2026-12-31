@@ -63,5 +63,4 @@ public final class PortalFx {
         return Math.max(1, (int) (reach * scale * (0.7 + 0.3 * wave)));
     }
 
-    private PortalFx() {}
 }
