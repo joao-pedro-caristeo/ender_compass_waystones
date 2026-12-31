@@ -4,7 +4,7 @@
 
 New
 - Teleport loading. While the teleport channels, purple portal waves close in from the edges of the screen and end in a flash as you arrive. Press Esc to cancel.
-- Glowing destinations. Saving a Lodestone, Respawn Anchor or named Banner sends enchantment glyphs and sparkles into it, like an enchanting table. While you hold the Compass, its active destination keeps a faint glow, so you can find it nearby.
+- Glowing destinations. Saving a Lodestone, Respawn Anchor or named Banner sends enchantment glyphs and sparkles into it, like an enchanting table. On 1.20.6 and newer the block also shines with the enchantment glint, and keeps it while you hold the Compass nearby. On older versions the active destination gives off a few glyphs instead.
 
 Changed
 - The Compass screen now stays open while the teleport channels, instead of closing.

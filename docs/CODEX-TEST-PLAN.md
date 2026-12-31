@@ -75,7 +75,7 @@ Run this part only when João asks. Jars: branch `jars-1.3.0` (same names, versi
 
 11. Teleport loading: after Teleport, the Compass screen stays open, the list disappears and purple waves grow from the four edges of the screen. Near the end the screen flashes light purple, then you arrive. Same dimension takes about 3 s, other dimension about 5 s.
 12. Esc during the waves closes the screen and cancels: "Teleport channeling cancelled.", no pearl or durability used. Clicking where the buttons were does nothing.
-13. Glow on save: saving a Lodestone (Banner on 1.12.2–1.15.2) sends purple enchantment glyphs into the block with a few white sparkles and the enchanting table sound.
-14. Glow while holding: with the Compass in either hand, the active destination gives off a few glyphs every half second when you are within 48 blocks. None when you hold something else, or when the destination is in another dimension.
+13. Glow on save: saving a Lodestone (Banner on 1.12.2–1.15.2) sends purple enchantment glyphs into the block with a few white sparkles and the enchanting table sound. On 1.20.6 and newer the Lodestone also shines with the moving enchantment glint for about 1.5 s.
+14. Glow while holding: with the Compass in either hand, within 48 blocks, the active destination keeps the enchantment glint (1.20.6 and newer) or gives off a few glyphs (older). It stops within about 1 s after you put the Compass away, and nothing is left on the block after leaving and rejoining the world.
 
 Record a GIF of 11 and of 13 at 1920x1080 for the gallery (`docs/gallery/08-teleport-loading.gif`, `09-lodestone-glow.gif`). Write `docs/test-report-1.3.0.md` with checks 1, 3, 6, 7 and 11–14 and push it to a new branch `test-1.3.0`. Don't publish, send or delete anything.
